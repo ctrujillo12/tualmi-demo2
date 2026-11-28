@@ -544,7 +544,7 @@ export async function getCart(cartId: string): Promise<ShopifyCart | null> {
     query CartQuery($id: ID!) {
       cart(id: $id) { ...CartFields }
     }
-  `, { id: cartId });
+  `, { id: cartId }, { noStore: true });
   return toShopifyCart(data.cart);
 }
 

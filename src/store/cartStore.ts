@@ -166,6 +166,8 @@ function queueSync(fn: () => Promise<void>): void {
   });
 }
 
+type ReconcileLine = { variantId: string; quantity: number; attributes?: { key: string; value: string }[] };
+
 // ─── Store ────────────────────────────────────────────────────────────────────
 export const useCartStore = create<CartStore>()(
   persist(
@@ -297,6 +299,103 @@ export const useCartStore = create<CartStore>()(
         devLog('cartLinesRemove ->', updated.id, shopifyLineId);
       }
 
+      /**
+       * Gives every Zustand row the id of the Shopify line holding its variant.
+       * Without this, a cart created at checkout (or recreated) left rows with
+       * no shopifyLineId, and removing such a row later was silently skipped on
+       * the Shopify side — the "I removed it but Shop Pay still has it" bug.
+       */
+      function attachAllLineIds(cart: ShopifyCart) {
+        const claimed = new Set<string>();
+        set((state) => ({
+          items: state.items.map((item) => {
+            const resolved = resolveVariant(item);
+            if (!resolved.ok) return item;
+            const line = cart.lines.find((l) => l.variantId === resolved.variant.id && !claimed.has(l.id));
+            if (!line) return { ...item, shopifyLineId: undefined };
+            claimed.add(line.id);
+            return { ...item, shopifyLineId: line.id };
+          }),
+        }));
+      }
+
+      /** The Shopify lines the current Zustand cart should produce. Never throws. */
+      function desiredLines(): ReconcileLine[] {
+        const lines: ReconcileLine[] = [];
+        for (const item of get().items) {
+          const resolved = resolveVariant(item);
+          if (!resolved.ok) continue;
+          lines.push({ variantId: resolved.variant.id, quantity: item.quantity, attributes: lineAttributesFor(item) });
+        }
+        return lines;
+      }
+
+      /**
+       * Makes an existing Shopify cart hold EXACTLY `lines`: removes anything
+       * the site cart no longer has, sets quantities and attributes on what it
+       * does, adds what's missing. Per-click syncing is best-effort (a failed
+       * call or a missing line id leaves Shopify behind); this is the backstop
+       * that makes Shopify's copy — which is what checkout, Shop Pay and the
+       * Shop app show — match what the shopper actually sees. Returns null if
+       * the cart no longer exists.
+       */
+      async function reconcileCart(cart: ShopifyCart, lines: ReconcileLine[]): Promise<ShopifyCart | null> {
+        const desired = new Map<string, ReconcileLine>();
+        for (const l of lines) {
+          const prev = desired.get(l.variantId);
+          desired.set(l.variantId, prev ? { ...prev, quantity: prev.quantity + l.quantity } : l);
+        }
+        const seen = new Set<string>();
+        const removeIds: string[] = [];
+        const updates: { id: string; quantity: number; attributes: { key: string; value: string }[] }[] = [];
+        for (const line of cart.lines) {
+          const want = desired.get(line.variantId);
+          if (!want || seen.has(line.variantId)) {
+            removeIds.push(line.id);
+            continue;
+          }
+          seen.add(line.variantId);
+          updates.push({ id: line.id, quantity: want.quantity, attributes: want.attributes ?? [] });
+        }
+        const adds = [...desired.values()].filter((l) => !seen.has(l.variantId));
+
+        let current: ShopifyCart | null = cart;
+        if (removeIds.length) {
+          current = await cartLinesRemove(cart.id, removeIds);
+          if (!current) return null;
+          devLog('reconcile: removed', removeIds.length, 'stale line(s)');
+        }
+        if (updates.length) {
+          current = await cartLinesUpdate(cart.id, updates);
+          if (!current) return null;
+        }
+        if (adds.length) {
+          current = await cartLinesAdd(cart.id, adds);
+          if (!current) return null;
+          devLog('reconcile: added', adds.length, 'missing line(s)');
+        }
+        attachAllLineIds(current);
+        return current;
+      }
+
+      /** Queued from the cart page and from removals Shopify can't target by id. */
+      async function reconcileFromState() {
+        const { shopifyCartId } = get();
+        if (!shopifyCartId) return;
+        const cart = await getCart(shopifyCartId);
+        if (!cart) {
+          // Expired: start fresh from what's on screen (or nothing, if empty).
+          set({ shopifyCartId: null, shopifyCheckoutUrl: null });
+          if (get().items.length) await recreateCart();
+          return;
+        }
+        const result = await reconcileCart(cart, desiredLines());
+        if (!result) {
+          set({ shopifyCartId: null, shopifyCheckoutUrl: null });
+          if (get().items.length) await recreateCart();
+        }
+      }
+
       return {
         items: [],
         shopifyCartId: null,
@@ -364,7 +463,11 @@ export const useCartStore = create<CartStore>()(
           if (toRemove) {
             const { shopifyCartId } = get();
             const { shopifyLineId } = toRemove;
-            queueSync(() => syncRemove(shopifyCartId, shopifyLineId));
+            // No line id means we can't target it — but it may well be in the
+            // Shopify cart anyway (carts created at checkout never recorded
+            // ids). Reconcile the whole cart rather than assume it isn't there.
+            if (shopifyCartId && !shopifyLineId) queueSync(reconcileFromState);
+            else queueSync(() => syncRemove(shopifyCartId, shopifyLineId));
           }
         },
 
@@ -414,6 +517,9 @@ export const useCartStore = create<CartStore>()(
 
         refreshFromShopify: async () => {
           const { items } = get();
+          // Heal a Shopify cart that drifted from this one (the cart page calls
+          // this on load). Queued, so it runs after any in-flight edits.
+          queueSync(reconcileFromState);
           if (items.length === 0) return;
 
           const handles = [...new Set(items.map((i) => i.product.handle ?? i.product.id))];
@@ -637,6 +743,11 @@ export const useCartStore = create<CartStore>()(
             cart = await getCart(shopifyCartId);
             if (!cart) {
               devLog('stored cart id no longer valid at checkout — recreating');
+            } else {
+              // The reused cart has to hold exactly what the shopper sees, or
+              // checkout shows items they already removed.
+              cart = await reconcileCart(cart, lines);
+              if (!cart) devLog('cart vanished during reconcile — recreating');
             }
           }
 
@@ -650,6 +761,7 @@ export const useCartStore = create<CartStore>()(
               cart = (await cartDiscountCodesUpdate(cart.id, codes)) ?? cart;
             }
             set({ shopifyCartId: cart.id, shopifyCheckoutUrl: cart.checkoutUrl });
+            attachAllLineIds(cart);
           } else {
             cart = (await cartAttributesUpdate(cart.id, cartAttributes)) ?? cart;
             if (codes.length) {
