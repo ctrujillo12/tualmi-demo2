@@ -3,6 +3,7 @@ import Link from 'next/link';
 import QuickAdd from '@/components/QuickAdd';
 import { isColorwayRunningLow } from '@/lib/inventory';
 import { LOW_STOCK_LABEL } from '@/lib/lowStock';
+import { preorderSizes } from '@/lib/preorder';
 import { priceLabel, type DropProduct } from '@/lib/dropProducts';
 import { SHOP_COVERS } from '@/lib/community';
 import type { Product } from '@/types';
@@ -29,6 +30,9 @@ export default function ShopCard({
   const onSale = compareAt !== undefined && compareAt > price;
   const cover = SHOP_COVERS[drop.handle]?.[colorway.color] ?? colorway.image;
   const runningLow = isColorwayRunningLow(product, colorway.color);
+  // Any size of this colorway selling as a preorder right now (lib/preorderConfig.ts
+  // + live Shopify stock). Goes away on its own once the restock is received.
+  const onPreorder = !!product && preorderSizes(product, colorway.color).length > 0;
   return (
     <div className="shop-card">
       <Link href={`/products/${drop.handle}?color=${encodeURIComponent(colorway.color)}`} className="shop-card-link">
@@ -37,7 +41,11 @@ export default function ShopCard({
           {cover !== colorway.image && (
             <Image src={colorway.image} alt="" fill sizes={sizes} className="shop-card-img shop-card-img-alt" />
           )}
-          {runningLow && <span className="stock-tag stock-tag--card">{LOW_STOCK_LABEL}</span>}
+          {onPreorder ? (
+            <span className="stock-tag stock-tag--card stock-tag--preorder">back on preorder</span>
+          ) : (
+            runningLow && <span className="stock-tag stock-tag--card">{LOW_STOCK_LABEL}</span>
+          )}
           {/* Black Friday: this item's own tier, e.g. "15% off" (lib/blackFriday.ts). */}
           <SaleRibbon cents={price} />
         </div>

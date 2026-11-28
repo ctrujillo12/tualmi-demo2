@@ -1784,6 +1784,9 @@ body { background: var(--cream); }
   white-space: nowrap;
 }
 .stock-tag--pdp { margin: 0 0 10px; }
+/* Restock on preorder (components/ShopCard.tsx): brand green, not the red
+   urgency of "only a few left". */
+.stock-tag--preorder { background: #34402B; }
 .stock-tag--card {
   position: absolute;
   top: 10px;
