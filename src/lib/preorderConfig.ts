@@ -54,6 +54,22 @@ export const PREORDERS: Record<string, PreorderConfig> = {
     code: 'TMPRE-PICNIC-7Q4K',
     shipWindow: 'late December – early January',
   },
+  /**
+   * Juniper Pant, Olive: reorder, deposit sent 28 Nov 2026, ex-factory
+   * 20 Dec 2026, no exact in-house date yet, so the site promises "by end of
+   * January". On hand at setup: 2XS 6, XS 1, S 1, M 0, L 0, XL 6, 2XL 0.
+   * 2XS isn't on the reorder, so it just sells its 6 and then sells out.
+   * Discount: TMPRE-OLIVE-CMHD in Shopify (15% off the six olive variants
+   * below), scheduled to start Tue 1 Dec 12:00am PT, after Cyber Monday,
+   * same as the pause below.
+   */
+  'juniper-pant': {
+    colors: ['Olive'],
+    incoming: { XS: 8, S: 33, M: 39, L: 17, XL: 1, '2XL': 2 },
+    discountPct: 15,
+    code: 'TMPRE-OLIVE-CMHD',
+    shipWindow: 'by end of January',
+  },
 };
 
 /**
