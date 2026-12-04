@@ -2,8 +2,12 @@
 
 import Link from 'next/link';
 import { RETURN_WINDOW_DAYS, BUSINESS } from '@/lib/business';
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { CSSProperties, ChangeEvent } from 'react';
+import type { Product } from '@/types';
+import { DETAIL_HANDLES } from '@/lib/catalog';
+import { availability } from '@/lib/inventory';
+import { preorderOffer } from '@/lib/preorder';
 
 const sans   = 'var(--font-montserrat), system-ui, sans-serif';
 const maroon = '#34402B';
@@ -32,6 +36,37 @@ const REQUEST_LABEL: Record<RequestType, string> = {
   cancel: 'Order cancellation',
 };
 
+/**
+ * What a customer can swap INTO, from the same live Shopify stock the product
+ * pages read. Sold-out options are shown but disabled, so she can see the size
+ * exists and just isn't available, rather than wondering where it went.
+ *
+ * Follows lib/inventory.ts's rule: "unknown" (Shopify unreachable, no such
+ * variant) is treated as available. The team reviews every request by hand
+ * anyway, and a form that refuses every exchange because Shopify hiccuped is
+ * worse than one that occasionally needs a follow-up email.
+ */
+type WantOption = { value: string; label: string; disabled: boolean; preorderShips?: string };
+
+function wantOption(product: Product, color: string, size: string | undefined, label: string): WantOption {
+  const a = availability(product, color, size);
+  if (a.status === 'sold-out') return { value: label, label: `${label} (sold out)`, disabled: true };
+  const pre = preorderOffer(product, color, size);
+  if (pre) {
+    return {
+      value: label,
+      label: `${label} (not in stock yet: preorder, ships ${pre.shipWindow})`,
+      disabled: false,
+      preorderShips: pre.shipWindow,
+    };
+  }
+  return { value: label, label, disabled: false };
+}
+
+function realSizes(p: Product): string[] {
+  return (p.sizes ?? []).filter((s) => s && s !== 'One Size');
+}
+
 const labelStyle: CSSProperties = {
   display: 'block',
   fontFamily: sans,
@@ -56,6 +91,8 @@ const inputStyle: CSSProperties = {
   color: '#5c3a45',
 };
 
+const selectStyle: CSSProperties = { ...inputStyle, appearance: 'none', cursor: 'pointer' };
+
 export default function ExchangesPage() {
   const [form, setForm] = useState({
     name: '',
@@ -63,19 +100,72 @@ export default function ExchangesPage() {
     orderNumber: '',
     requestType: 'size' as RequestType,
     item: '',
+    handle: '',
+    colorHave: '',
+    colorWant: '',
     sizeHave: '',
     sizeWant: '',
     reason: '',
   });
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  const [errorMsg, setErrorMsg] = useState('');
+
+  // Live products for the pickers. null = still loading; [] = couldn't load,
+  // in which case the form falls back to free-text fields like before.
+  const [products, setProducts] = useState<Product[] | null>(null);
+  useEffect(() => {
+    let alive = true;
+    fetch(`/api/products?handles=${DETAIL_HANDLES.join(',')}`)
+      .then((r) => r.json())
+      .then((d) => alive && setProducts((d?.products ?? []).filter((p: Product) => realSizes(p).length)))
+      .catch(() => alive && setProducts([]));
+    return () => { alive = false; };
+  }, []);
+
+  const isExchange = form.requestType === 'size' || form.requestType === 'color';
+  const usePickers = isExchange && !!products?.length;
+  const product = products?.find((p) => (p.handle ?? p.id) === form.handle);
+
+  const wantOptions: WantOption[] = useMemo(() => {
+    if (!product || !form.colorHave) return [];
+    if (form.requestType === 'size') {
+      return realSizes(product)
+        .filter((s) => s !== form.sizeHave)
+        .map((s) => wantOption(product, form.colorHave, s, s));
+    }
+    if (form.requestType === 'color' && form.sizeHave) {
+      return product.colors
+        .filter((c) => c !== form.colorHave)
+        .map((c) => wantOption(product, c, form.sizeHave, c));
+    }
+    return [];
+  }, [product, form.requestType, form.colorHave, form.sizeHave]);
+
+  const wantKey = form.requestType === 'color' ? 'colorWant' : 'sizeWant';
+  const nothingToSwapTo =
+    usePickers && wantOptions.length > 0 && wantOptions.every((o) => o.disabled);
+
+  // Changing an upstream choice invalidates the "want" pick.
+  const pick = (k: 'handle' | 'colorHave' | 'sizeHave' | 'requestType') => (
+    e: ChangeEvent<HTMLSelectElement>
+  ) =>
+    setForm((f) => ({
+      ...f,
+      [k]: e.target.value,
+      sizeWant: '',
+      colorWant: '',
+      ...(k === 'handle' ? { colorHave: '', sizeHave: '' } : {}),
+    }));
 
   const set = (k: keyof typeof form) => (
     e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email);
+  const pickersComplete =
+    !usePickers || (!!product && !!form.colorHave && !!form.sizeHave && !!form[wantKey]);
   const canSubmit =
-    form.name.trim() && validEmail && form.orderNumber.trim() && form.reason.trim();
+    form.name.trim() && validEmail && form.orderNumber.trim() && form.reason.trim() && pickersComplete;
 
   async function handleSubmit() {
     if (!canSubmit || status === 'loading') return;
@@ -86,11 +176,22 @@ export default function ExchangesPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...form,
+          item: usePickers && product
+            ? `${product.name} in ${form.colorHave}, size ${form.sizeHave}`
+            : form.item,
+          handle: usePickers ? form.handle : '',
           requestType: REQUEST_LABEL[form.requestType],
         }),
       });
-      setStatus(res.ok ? 'success' : 'error');
+      if (res.ok) {
+        setStatus('success');
+      } else {
+        const d = await res.json().catch(() => null);
+        setErrorMsg(d?.error ?? '');
+        setStatus('error');
+      }
     } catch {
+      setErrorMsg('');
       setStatus('error');
     }
   }
@@ -154,7 +255,7 @@ export default function ExchangesPage() {
 
               <div>
                 <label style={labelStyle}>what can we do for you?</label>
-                <select style={{ ...inputStyle, appearance: 'none', cursor: 'pointer' }} value={form.requestType} onChange={set('requestType')}>
+                <select style={{ ...inputStyle, appearance: 'none', cursor: 'pointer' }} value={form.requestType} onChange={pick('requestType')}>
                   {OPTIONS.map((o) => (
                     <option key={o.value} value={o.value}>
                       {o.label}{o.hint ? ` (${o.hint})` : ''}
@@ -163,22 +264,91 @@ export default function ExchangesPage() {
                 </select>
               </div>
 
-              <div>
-                <label style={labelStyle}>which piece is it?</label>
-                <input style={inputStyle} value={form.item} onChange={set('item')} placeholder="e.g. sierra shorts in jam" />
-              </div>
+              {usePickers ? (
+                <>
+                  <div>
+                    <label style={labelStyle}>which piece is it?</label>
+                    <select style={selectStyle} value={form.handle} onChange={pick('handle')}>
+                      <option value="">choose a piece</option>
+                      {products!.map((p) => (
+                        <option key={p.handle ?? p.id} value={p.handle ?? p.id}>{p.name.toLowerCase()}</option>
+                      ))}
+                    </select>
+                  </div>
 
-              {form.requestType === 'size' && (
-                <div style={{ display: 'flex', gap: '14px' }}>
-                  <div style={{ flex: 1 }}>
-                    <label style={labelStyle}>size you have</label>
-                    <input style={inputStyle} value={form.sizeHave} onChange={set('sizeHave')} placeholder="e.g. M" />
+                  {product && (
+                    <div style={{ display: 'flex', gap: '14px' }}>
+                      <div style={{ flex: 1 }}>
+                        <label style={labelStyle}>color you have</label>
+                        <select style={selectStyle} value={form.colorHave} onChange={pick('colorHave')}>
+                          <option value="">choose</option>
+                          {product.colors.map((c) => <option key={c} value={c}>{c.toLowerCase()}</option>)}
+                        </select>
+                      </div>
+                      <div style={{ flex: 1 }}>
+                        <label style={labelStyle}>size you have</label>
+                        <select style={selectStyle} value={form.sizeHave} onChange={pick('sizeHave')}>
+                          <option value="">choose</option>
+                          {realSizes(product).map((s) => <option key={s} value={s}>{s}</option>)}
+                        </select>
+                      </div>
+                    </div>
+                  )}
+
+                  {product && form.colorHave && form.sizeHave && (
+                    <div>
+                      <label style={labelStyle}>
+                        {form.requestType === 'size' ? 'size you\u2019d like' : 'color you\u2019d like'}
+                      </label>
+                      <select style={selectStyle} value={form[wantKey]} onChange={set(wantKey)}>
+                        <option value="">choose</option>
+                        {wantOptions.map((o) => (
+                          <option key={o.value} value={o.value} disabled={o.disabled}>{o.label}</option>
+                        ))}
+                      </select>
+                      {(() => {
+                        const chosen = wantOptions.find((o) => o.value === form[wantKey]);
+                        if (!chosen?.preorderShips) return null;
+                        return (
+                          <div style={{ background: '#fff', border: `1.5px solid ${rule}`, borderRadius: '14px', padding: '12px 16px', marginTop: '10px' }}>
+                            <p style={{ fontFamily: sans, fontSize: '13px', fontWeight: 500, color: '#7a5560', margin: 0, lineHeight: 1.65 }}>
+                              heads up: <strong style={{ color: maroon }}>{form[wantKey].toLowerCase()} isn&apos;t in stock right now.</strong>{' '}
+                              it&apos;s on preorder and we expect it to ship {chosen.preorderShips}, so your
+                              exchange will go out when the new stock lands. if you&apos;d rather not wait,
+                              pick an in-stock option or choose return for a refund.
+                            </p>
+                          </div>
+                        );
+                      })()}
+                      {nothingToSwapTo && (
+                        <p style={{ fontFamily: sans, fontSize: '13px', color: '#7a5560', margin: '8px 0 0', lineHeight: 1.6 }}>
+                          we&apos;re all out of every option right now, sorry! you can switch to{' '}
+                          <strong style={{ color: maroon }}>return for a refund</strong> above instead.
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </>
+              ) : (
+                <>
+                  <div>
+                    <label style={labelStyle}>which piece is it?</label>
+                    <input style={inputStyle} value={form.item} onChange={set('item')} placeholder="e.g. sierra shorts in jam" />
                   </div>
-                  <div style={{ flex: 1 }}>
-                    <label style={labelStyle}>size you&apos;d like</label>
-                    <input style={inputStyle} value={form.sizeWant} onChange={set('sizeWant')} placeholder="e.g. S" />
-                  </div>
-                </div>
+
+                  {form.requestType === 'size' && (
+                    <div style={{ display: 'flex', gap: '14px' }}>
+                      <div style={{ flex: 1 }}>
+                        <label style={labelStyle}>size you have</label>
+                        <input style={inputStyle} value={form.sizeHave} onChange={set('sizeHave')} placeholder="e.g. M" />
+                      </div>
+                      <div style={{ flex: 1 }}>
+                        <label style={labelStyle}>size you&apos;d like</label>
+                        <input style={inputStyle} value={form.sizeWant} onChange={set('sizeWant')} placeholder="e.g. S" />
+                      </div>
+                    </div>
+                  )}
+                </>
               )}
 
               <div>
@@ -215,8 +385,12 @@ export default function ExchangesPage() {
 
               {status === 'error' && (
                 <p style={{ fontFamily: sans, fontSize: '13px', color: '#B85C49', margin: 0 }}>
-                  hmm, that didn&apos;t go through. please try again, or email us at{' '}
-                  <a href="mailto:hello@tualmi.com" style={{ color: maroon, fontWeight: 600 }}>hello@tualmi.com</a>.
+                  {errorMsg ? errorMsg : (
+                    <>
+                      hmm, that didn&apos;t go through. please try again, or email us at{' '}
+                      <a href="mailto:hello@tualmi.com" style={{ color: maroon, fontWeight: 600 }}>hello@tualmi.com</a>.
+                    </>
+                  )}
                 </p>
               )}
 

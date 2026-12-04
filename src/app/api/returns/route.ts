@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { klaviyoPrivateKey } from '@/lib/klaviyoKey';
+import { getProduct } from '@/lib/products';
+import { availability } from '@/lib/inventory';
+import { preorderOffer } from '@/lib/preorder';
 
 /**
  * Returns / exchanges portal submissions.
@@ -25,8 +28,49 @@ type ReturnRequest = {
   item: string;
   sizeHave: string;
   sizeWant: string;
+  colorHave: string;
+  colorWant: string;
   reason: string;
 };
+
+/**
+ * Re-check the exchange target against live stock at submit time. The form
+ * already disables sold-out options, but the page can sit open for an hour
+ * while the last unit sells. Dec 2026: a Birch XS → S exchange came in after S
+ * had sold out, and the only options left were a refund or a wait.
+ *
+ * Only a confirmed sold-out blocks. Unknown (Shopify down, no such variant)
+ * lets the request through, per lib/inventory.ts — the team reviews every
+ * request by hand anyway. Note this doesn't RESERVE the unit: stock can still
+ * sell between submit and when we process it.
+ */
+async function exchangeTargetStatus(
+  handle: string,
+  requestType: string,
+  colorHave: string,
+  colorWant: string,
+  sizeHave: string,
+  sizeWant: string,
+): Promise<'sold-out' | 'preorder' | 'ok'> {
+  if (!handle) return 'ok';
+  const isSize = requestType === 'Size exchange';
+  const isColor = requestType === 'Color/style exchange';
+  if (!isSize && !isColor) return 'ok';
+  const color = isColor ? colorWant : colorHave;
+  const size = isSize ? sizeWant : sizeHave;
+  if (!color || !size) return 'ok';
+  try {
+    const product = await getProduct(handle);
+    if (availability(product, color, size).status === 'sold-out') return 'sold-out';
+    if (product && preorderOffer(product, color, size)) return 'preorder';
+    return 'ok';
+  } catch {
+    return 'ok';
+  }
+}
+
+const SOLD_OUT_MESSAGE =
+  'Sorry, that option just sold out. Please pick another, or choose \u201creturn for a refund\u201d instead.';
 
 const CONTACT_FALLBACK =
   'We could not save your request. Please email hello@tualmi.com with your order number and we will sort it out right away.';
@@ -37,7 +81,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Invalid request' }, { status: 400 });
   }
 
-  const { name, email, orderNumber, requestType, item, sizeHave, sizeWant, reason } = body;
+  const { name, email, orderNumber, requestType, item, handle, sizeHave, sizeWant, colorHave, colorWant, reason } = body;
 
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return NextResponse.json({ error: 'A valid email is required.' }, { status: 400 });
@@ -58,8 +102,22 @@ export async function POST(req: NextRequest) {
     item: String(item || ''),
     sizeHave: String(sizeHave || ''),
     sizeWant: String(sizeWant || ''),
+    colorHave: String(colorHave || ''),
+    colorWant: String(colorWant || ''),
     reason: String(reason),
   };
+
+  const target = await exchangeTargetStatus(
+    String(handle || ''),
+    record.requestType,
+    record.colorHave,
+    record.colorWant,
+    record.sizeHave,
+    record.sizeWant,
+  );
+  if (target === 'sold-out') {
+    return NextResponse.json({ error: SOLD_OUT_MESSAGE }, { status: 409 });
+  }
 
   const apiKey = klaviyoPrivateKey();
 
@@ -91,6 +149,11 @@ export async function POST(req: NextRequest) {
               item: record.item,
               size_have: record.sizeHave,
               size_want: record.sizeWant,
+              color_have: record.colorHave,
+              color_want: record.colorWant,
+              // True when the size/color she's swapping into isn't on hand yet
+              // and ships with the preorder — fulfil when the stock lands.
+              exchange_is_preorder: target === 'preorder',
               reason: record.reason,
             },
             metric: {
