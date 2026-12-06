@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PolicyPage, Section, P, Bullets, DataTable, maroon } from '@/components/PolicyPage';
 import { HANDLING_COPY, TRANSIT_COPY } from '@/lib/shipWindow';
+import HolidayCutoffNote from '@/components/HolidayCutoffNote';
 import {
   FREE_SHIPPING_SENTENCE,
   FREE_SHIPPING_THRESHOLD,
@@ -18,6 +19,13 @@ export const metadata: Metadata = {
 export default function ShippingPage() {
   return (
     <PolicyPage title="shipping">
+      {/* Christmas cutoff (lib/holiday.ts). Client-side so it disappears after
+          Dec 14 even though this page is statically built. The header strip
+          links to #holiday. */}
+      <div id="holiday" style={{ scrollMarginTop: '120px', marginBottom: '8px' }}>
+        <HolidayCutoffNote preorder />
+      </div>
+
       <Section>
         <P>
           We ship worldwide from Los Angeles, California. Shipping cost and estimated delivery time

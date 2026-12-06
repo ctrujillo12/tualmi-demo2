@@ -6,6 +6,7 @@ import Link from 'next/link';
 import CartItem from '@/components/CartItem';
 import DiscountBadge from '@/components/DiscountBadge';
 import FreeShippingBar from '@/components/FreeShippingBar';
+import HolidayCutoffNote from '@/components/HolidayCutoffNote';
 import CartUpsell from '@/components/CartUpsell';
 import ToteNudge from '@/components/ToteNudge';
 import TierProgress from '@/components/TierProgress';
@@ -237,6 +238,9 @@ export default function CartPage() {
                 changes behaviour at this step. */}
             {bf.active && <TierProgress variant="panel" />}
             <FreeShippingBar variant="panel" />
+
+            {/* Christmas cutoff (lib/holiday.ts); flags preorders as too late. */}
+            <HolidayCutoffNote preorder={hasPreorder} style={{ margin: '0 0 20px' }} />
 
             {/* Price breakdown */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '24px' }}>

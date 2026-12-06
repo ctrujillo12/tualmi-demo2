@@ -15,6 +15,7 @@ import { trackShippingNudge } from '@/lib/analytics';
 import { OPEN_EARLY_ACCESS_EVENT } from '@/components/WelcomePopup';
 import TierProgress from '@/components/TierProgress';
 import { useBlackFriday } from '@/lib/blackFriday';
+import { useXmasCutoff, XMAS_CUTOFF_LABEL } from '@/lib/holiday';
 
 /**
  * Free-shipping messaging, shown in two places with the same numbers.
@@ -57,6 +58,7 @@ export default function FreeShippingBar({ variant = 'strip' }: { variant?: 'stri
   const rawTotal = useCartStore((s) => s.getTotal());
   const items = useCartStore((s) => s.items);
   const bf = useBlackFriday();
+  const xmas = useXmasCutoff();
   // Free shipping stays "$125+ before discount" during Black Friday — the
   // BF free-shipping code makes checkout agree (lib/blackFriday.ts).
   const total = rawTotal;
@@ -159,7 +161,15 @@ export default function FreeShippingBar({ variant = 'strip' }: { variant?: 'stri
             free-shipping line; once the cart has something in it the strip
             goes back to shipping progress above. Previous idle content is
             kept below in a comment so it is easy to restore after BF. */}
-        {bf.phase === 'ended' ? (
+        {bf.phase === 'ended' && xmas ? (
+          // Christmas cutoff (lib/holiday.ts) takes the idle line until the
+          // end of Dec 14, then this falls through to the regular line below.
+          // Static, not rotated: half-time visibility isn't "clear".
+          <Link href="/footer-pages/shipping#holiday" style={{ color: 'inherit', textDecoration: 'none' }}>
+            ✦ order by <strong>{XMAS_CUTOFF_LABEL}</strong> for christmas delivery
+            <span className="ship-strip-world"> · US orders</span>
+          </Link>
+        ) : bf.phase === 'ended' ? (
           // Post-BF: back to the regular idle line.
           AFTERPAY_ENABLED ? (
             <span className="ship-rotate">

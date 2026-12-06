@@ -1,6 +1,8 @@
 'use client';
 
 import AfterpayLine from '@/components/AfterpayLine';
+import HolidayCutoffNote from '@/components/HolidayCutoffNote';
+import { useXmasCutoff, XMAS_CUTOFF_LABEL } from '@/lib/holiday';
 import { afterpayEligible, installmentLabel } from '@/lib/afterpay';
 import { PDP_LEAD } from '@/lib/community';
 import React, { useState, useEffect, useRef } from 'react';
@@ -203,6 +205,7 @@ export default function ProductDetailClient({ product, initialColor, reviews }: 
   const bfSale = bf.active ? saleUnit(pricing.price) : null;
   const shown = bfSale ? { price: bfSale.price, compareAtPrice: pricing.price } : pricing;
   const shipLine = preorder ? `Preorder, ships ${preorder.shipWindow}` : shippingLabel;
+  const xmas = useXmasCutoff();
 
   const handleColorSelect = (color: string) => {
     setSelectedColor(color);
@@ -499,6 +502,11 @@ export default function ProductDetailClient({ product, initialColor, reviews }: 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
         <p style={{ margin: 0 }}>{RETURN_WINDOW_DAYS}-day returns and exchanges, free in the US</p>
         {shipLine && <p style={{ margin: 0 }}>{shipLine}.</p>}
+        {xmas && (
+          <p style={{ margin: 0 }}>
+            Order by {XMAS_CUTOFF_LABEL} for US delivery by Christmas{preordering ? ' (preorder items ship after Christmas)' : ''}.
+          </p>
+        )}
         <p style={{ margin: 0 }}>{WORLDWIDE_SENTENCE}</p>
       </div>
     ),
@@ -1176,6 +1184,12 @@ export default function ProductDetailClient({ product, initialColor, reviews }: 
                   ✦ {fabricDetail.shipNote}
                 </p>
               </div>
+            )}
+
+            {/* Christmas cutoff (lib/holiday.ts). Right above the button, the
+                moment she's deciding; gone by itself after Dec 14. */}
+            {!lockedForLaunch && (
+              <HolidayCutoffNote preorder={preordering} style={{ marginBottom: '14px' }} />
             )}
 
             {/* CTA. The sticky bar watches this, not the whole buy box, so it only
