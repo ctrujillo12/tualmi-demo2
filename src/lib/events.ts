@@ -80,6 +80,23 @@ export type ClubEvent = {
 // with status 'upcoming' as soon as it's announced.
 export const CLUB_EVENTS: ClubEvent[] = [
   {
+    id: 'sierra-sips-bad-rabbit-denver',
+    status: 'upcoming',
+    title: 'sierra sips: tualmi x bad rabbit coffee',
+    dateLabel: 'dec 19 2026',
+    location: 'rino, denver',
+    blurb:
+      "Denver, we are coming! We're popping up with Bad Rabbit Coffee so you can see our products in person, with a drink menu inspired by our Sierra Shorts. Everyone who comes has a chance to win a free pair of Sierras. Which drink are you ordering?",
+    details: [
+      { label: 'where', text: 'bad rabbit coffee, inside industry rino station, 3827 n lafayette st, denver' },
+      { label: 'pop up', text: 'dec 19: meet the founders, see the products in person' },
+      { label: 'drinks', text: 'dec 19 to 23: tualmi exclusive drinks at bad rabbit' },
+      { label: 'the menu', text: 'biscoff picnic latte, birthday cake confetti latte, blackberry jam matcha latte' },
+    ],
+    trail: { label: '@badrabbitcaravan', url: 'https://www.instagram.com/badrabbitcaravan/' },
+    photos: ['/images-2/events/web/sierra-sips-bad-rabbit.jpg'],
+  },
+  {
     id: 'logging-off-idyllwild',
     status: 'past',
     title: 'tualmi logging off: idyllwild',
