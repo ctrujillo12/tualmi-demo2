@@ -1400,7 +1400,9 @@ body {
 .event-details { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 16px; }
 @media (min-width: 900px) {
   .event-feature { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .event-feature-photo { aspect-ratio: 4 / 5; }
+  /* Stretch to the card's full height when the text column runs taller
+     than the 4:5 photo, instead of leaving a blank band under it. */
+  .event-feature-photo { aspect-ratio: 4 / 5; align-self: stretch; }
 }
 
 /* Past events: 2 across on phones (one column made the signup below them a

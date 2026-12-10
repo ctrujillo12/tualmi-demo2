@@ -403,9 +403,9 @@ function UpcomingCard({ event }: { event: ClubEvent }) {
   const details = event.details ?? [];
   return (
     <article className="event-feature" style={{ background: card, border: `1px solid ${line}`, boxShadow: '0 18px 50px rgba(95,103,66,0.10)' }}>
-      <div className="event-feature-photo" style={{ background: cream }}>
+      <div className="event-feature-photo" style={{ background: event.coverBg ?? cream }}>
         {cover ? (
-          <Image src={cover} alt={event.title} fill priority sizes="(max-width: 900px) 100vw, 45vw" style={{ objectFit: 'cover' }} />
+          <Image src={cover} alt={event.title} fill priority sizes="(max-width: 900px) 100vw, 45vw" style={{ objectFit: event.coverFit ?? 'cover' }} />
         ) : (
           <PhotoPlaceholder label="see you outside" />
         )}
@@ -479,6 +479,7 @@ function UpcomingCard({ event }: { event: ClubEvent }) {
           </div>
         )}
 
+        {!event.walkIn && (
         <div>
           {open ? (
             <button type="button" onClick={() => setRegistering(true)} style={{ ...primaryBtn(true), padding: '16px 28px', fontSize: '16px' }}>
@@ -493,6 +494,7 @@ function UpcomingCard({ event }: { event: ClubEvent }) {
             </a>
           )}
         </div>
+        )}
       </div>
       )}
     </article>

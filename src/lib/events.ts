@@ -35,6 +35,9 @@ export type ClubEvent = {
   recap?: string;
   /** Upcoming only. false hides the RSVP form and shows "details soon". */
   rsvpOpen?: boolean;
+  /** Upcoming only. A walk-in event (pop-up, cafe takeover): no register
+   *  button and no "details soon" link, just the card. */
+  walkIn?: boolean;
   /** Link to the trail (e.g. AllTrails), shown at the end of the
    *  details line and opened in a new tab. */
   trail?: { label: string; url: string };
@@ -72,6 +75,11 @@ export type ClubEvent = {
   };
   /** Public paths under /public. First is the cover. */
   photos: string[];
+  /** Cover is a flyer/graphic that must not be cropped: shown whole
+   *  ('contain') on `coverBg`, which should match the flyer's own paper
+   *  colour so any extra height in the card blends in. */
+  coverFit?: 'cover' | 'contain';
+  coverBg?: string;
 };
 
 // Past events are listed newest first; that is the order the page shows them.
@@ -86,15 +94,18 @@ export const CLUB_EVENTS: ClubEvent[] = [
     dateLabel: 'dec 19 2026',
     location: 'rino, denver',
     blurb:
-      "Denver, we are coming! We're popping up with Bad Rabbit Coffee so you can see our products in person, with a drink menu inspired by our Sierra Shorts. Everyone who comes has a chance to win a free pair of Sierras. Which drink are you ordering?",
+      "Denver, we are coming! We're popping up with Bad Rabbit Coffee so you can see our products in person, with a drink menu inspired by our Sierra Shorts. Everyone who comes has a chance to win Bad Rabbit merch and a free pair of Sierra Shorts.",
     details: [
       { label: 'where', text: 'bad rabbit coffee, inside industry rino station, 3827 n lafayette st, denver' },
       { label: 'pop up', text: 'dec 19: meet the founders, see the products in person' },
       { label: 'drinks', text: 'dec 19 to 23: tualmi exclusive drinks at bad rabbit' },
       { label: 'the menu', text: 'biscoff picnic latte, birthday cake confetti latte, blackberry jam matcha latte' },
     ],
+    walkIn: true,
     trail: { label: '@badrabbitcaravan', url: 'https://www.instagram.com/badrabbitcaravan/' },
     photos: ['/images-2/events/web/sierra-sips-bad-rabbit.jpg'],
+    coverFit: 'contain',
+    coverBg: '#F4F1EC',
   },
   {
     id: 'logging-off-idyllwild',
