@@ -1783,7 +1783,14 @@ body { background: var(--cream); }
   line-height: 1.2;
   white-space: nowrap;
 }
-.stock-tag--pdp { margin: 0 0 10px; }
+/* align-self + fit-content: the mobile buybox is a flex column, which
+   stretched the pill edge to edge. Keep it hugging its words. */
+.stock-tag--pdp {
+  margin: 0 0 10px;
+  align-self: flex-start;
+  width: fit-content;
+  max-width: max-content;
+}
 /* Restock on preorder (components/ShopCard.tsx): brand green, not the red
    urgency of "only a few left". */
 .stock-tag--preorder { background: #34402B; }
