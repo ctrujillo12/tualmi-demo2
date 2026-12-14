@@ -35,6 +35,7 @@ export default function QuickAdd({
   accent,
   stayOnPage = false,
   sizeVariant = 'pill',
+  label = 'quick shop',
 }: {
   product: Product | null;
   color: string;
@@ -48,6 +49,8 @@ export default function QuickAdd({
    *           pills wrap onto three rows and shove the card out of shape.
    */
   sizeVariant?: 'pill' | 'link';
+  /** Button text. Landing/shop tiles say "quick shop"; the cart upsell keeps "add". */
+  label?: string;
 }) {
   const addItem = useCartStore((s) => s.addItem);
   const { canShop, ready } = useShopAccess();
@@ -192,7 +195,7 @@ export default function QuickAdd({
       className="qa-btn"
       style={{ color: accent, borderColor: accent }}
     >
-      <span className="qa-plus" aria-hidden>+</span> add
+      {label}
     </button>
   );
 }

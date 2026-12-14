@@ -217,7 +217,7 @@ export default function WelcomePopup() {
         ) : (
           <>
             <p style={eyebrow}>the trailblazing club</p>
-            <h2 style={heading}>get 10% off your first order.</h2>
+            <h2 style={heading}>get 10% off your first order when you sign up.</h2>
 
             <ul
               style={{

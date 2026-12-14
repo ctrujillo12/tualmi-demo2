@@ -1617,6 +1617,7 @@ body { background: var(--cream); }
 .shop-banner::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(20,24,14,.5), rgba(20,24,14,0) 55%); }
 .shop-banner-copy { position: absolute; z-index: 1; left: clamp(16px, 5.4vw, 100px); right: 16px; bottom: clamp(20px, 4vh, 40px); }
 .shop-banner-copy .tl-display { font-size: clamp(42px, 6.4vw, 92px); max-width: 12em; }
+.shop-banner-tag { margin: 12px 0 0; max-width: 34em; font-family: var(--font-montserrat), system-ui, sans-serif; font-size: clamp(13px, 1.2vw, 16px); font-weight: 500; line-height: 1.5; color: rgba(255,255,255,.92); }
 .shop-wrap { max-width: none; padding: 22px clamp(16px, 5.4vw, 100px) 72px; }
 .shop-intro { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; margin-bottom: 26px; font-family: var(--font-montserrat), system-ui, sans-serif; font-size: 14px; font-weight: 500; color: var(--muted); }
 .shop-intro p { margin: 0; }

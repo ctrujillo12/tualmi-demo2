@@ -4,7 +4,6 @@ import Link from 'next/link';
 import QuickAdd from '@/components/QuickAdd';
 import ShopCard from '@/components/ShopCard';
 import { jh } from '@/lib/community';
-import { AFTERPAY_ENABLED, AFTERPAY_SHORT } from '@/lib/afterpay';
 import { getProduct } from '@/lib/products';
 import { DROP_PRODUCTS, priceLabel } from '@/lib/dropProducts';
 
@@ -121,13 +120,10 @@ export default async function CollectionsPage() {
         <Image src={jh(129)} alt="Mountains above a road in Jackson Hole, two friends dancing in Juniper Pants" fill priority quality={85} sizes="(max-width: 767px) 150vw, 100vw" style={{ objectFit: 'cover', objectPosition: 'center top' }} />
         <div className="shop-banner-copy">
           <h1 className="tl-display">gear for a new kind of outdoorsy.</h1>
+          <p className="shop-banner-tag">flare cargo pants and recycled nylon shorts. built for the trail, cute everywhere else.</p>
         </div>
       </section>
       <section className="shop-wrap">
-        <div className="shop-intro">
-          <p>flare cargo pants and recycled nylon shorts. built for the trail, cute everywhere else.</p>
-          {AFTERPAY_ENABLED && <p className="shop-intro-pay">{AFTERPAY_SHORT}</p>}
-        </div>
         <div className="shop-grid">
           {DROP_PRODUCTS.map((d) => d.colorways.map((cw) => (
             <ShopCard key={`${d.handle}-${cw.color}`} drop={d} colorway={cw} product={productFor(d.handle)} />

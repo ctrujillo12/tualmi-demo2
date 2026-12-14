@@ -493,6 +493,7 @@ export default function CartUpsell({ className = '' }: { className?: string }) {
                 accent={maroon}
                 stayOnPage
                 sizeVariant="link"
+                label="+ add"
               />
             </div>
           </div>
