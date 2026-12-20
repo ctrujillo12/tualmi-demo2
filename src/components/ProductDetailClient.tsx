@@ -2,7 +2,8 @@
 
 import AfterpayLine from '@/components/AfterpayLine';
 import HolidayCutoffNote from '@/components/HolidayCutoffNote';
-import { useXmasCutoff, XMAS_CUTOFF_LABEL } from '@/lib/holiday';
+import { useXmasCutoff, XMAS_CUTOFF_LABEL, useHolidayShip, HOLIDAY_SHIP_LABEL } from '@/lib/holiday';
+import HolidayShipNote from '@/components/HolidayShipNote';
 import { afterpayEligible, installmentLabel } from '@/lib/afterpay';
 import { PDP_LEAD } from '@/lib/community';
 import React, { useState, useEffect, useRef } from 'react';
@@ -204,8 +205,15 @@ export default function ProductDetailClient({ product, initialColor, reviews }: 
   // `pricing` stays the real list price for the tier maths and analytics.
   const bfSale = bf.active ? saleUnit(pricing.price) : null;
   const shown = bfSale ? { price: bfSale.price, compareAtPrice: pricing.price } : pricing;
-  const shipLine = preorder ? `Preorder, ships ${preorder.shipWindow}` : shippingLabel;
   const xmas = useXmasCutoff();
+  // Holiday break (lib/holiday.ts): in-stock items say "ships Jan 4–5" instead
+  // of the standing handling time until the break ends.
+  const holidayShip = useHolidayShip();
+  const shipLine = preorder
+    ? `Preorder, ships ${preorder.shipWindow}`
+    : holidayShip && !isPreorder && buyable
+      ? `In stock, ships ${HOLIDAY_SHIP_LABEL}`
+      : shippingLabel;
 
   const handleColorSelect = (color: string) => {
     setSelectedColor(color);
@@ -1190,6 +1198,11 @@ export default function ProductDetailClient({ product, initialColor, reviews }: 
                 moment she's deciding; gone by itself after Dec 14. */}
             {!lockedForLaunch && (
               <HolidayCutoffNote preorder={preordering} style={{ marginBottom: '14px' }} />
+            )}
+
+            {/* Holiday break ship date (lib/holiday.ts); gone by itself after Jan 3. */}
+            {!lockedForLaunch && (
+              <HolidayShipNote preorder={preordering} style={{ marginBottom: '14px' }} />
             )}
 
             {/* CTA. The sticky bar watches this, not the whole buy box, so it only

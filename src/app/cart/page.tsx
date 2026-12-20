@@ -7,6 +7,8 @@ import CartItem from '@/components/CartItem';
 import DiscountBadge from '@/components/DiscountBadge';
 import FreeShippingBar from '@/components/FreeShippingBar';
 import HolidayCutoffNote from '@/components/HolidayCutoffNote';
+import HolidayShipNote from '@/components/HolidayShipNote';
+import { useHolidayShip, HOLIDAY_SHIP_LABEL } from '@/lib/holiday';
 import CartUpsell from '@/components/CartUpsell';
 import ToteNudge from '@/components/ToteNudge';
 import TierProgress from '@/components/TierProgress';
@@ -76,6 +78,7 @@ export default function CartPage() {
    */
   const hasPreorder = items.some((i) => i.isPreorder);
   const hasInStock = items.some((i) => !i.isPreorder);
+  const holidayShip = useHolidayShip();
   const shipWindows = Array.from(
     new Set(
       items
@@ -242,6 +245,10 @@ export default function CartPage() {
             {/* Christmas cutoff (lib/holiday.ts); flags preorders as too late. */}
             <HolidayCutoffNote preorder={hasPreorder} style={{ margin: '0 0 20px' }} />
 
+            {/* Holiday break ship date (lib/holiday.ts), right in the order
+                summary before checkout; gone by itself after Jan 3. */}
+            <HolidayShipNote preorder={hasPreorder} style={{ margin: '0 0 20px' }} />
+
             {/* Price breakdown */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '24px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -313,7 +320,7 @@ export default function CartPage() {
                 {hasPreorder && hasInStock ? (
                   <>
                     Preorder items ship {shipWindows.join(' and ')}, in their own package.
-                    Everything else ships in {HANDLING_COPY}.
+                    Everything else ships {holidayShip ? HOLIDAY_SHIP_LABEL : `in ${HANDLING_COPY}`}.
                   </>
                 ) : (
                   <>

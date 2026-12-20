@@ -43,3 +43,34 @@ export function useXmasCutoff(): boolean {
   }, []);
   return active;
 }
+
+/**
+ * ── Holiday shipping break, winter 2026 ──────────────────────────────────
+ *
+ * Orders placed over the break ship Jan 4–5. While this is active the product
+ * page's ship line and the cart's order summary say so instead of the standing
+ * "ships in 2–3 business days" (lib/shipWindow.ts), so the two can't
+ * contradict each other. Comes down on its own at the end of Sun, Jan 3
+ * (Pacific); from Jan 4 the normal handling time is true again. No deploy
+ * needed.
+ *
+ * In-stock items only. Preorder sizes keep their own PO ship window.
+ */
+export const HOLIDAY_SHIP_END_MS = new Date('2027-01-03T23:59:59-08:00').getTime();
+export const HOLIDAY_SHIP_LABEL = 'Jan 4–5';
+
+export function holidayShipActive(now: number = Date.now()): boolean {
+  return now <= HOLIDAY_SHIP_END_MS;
+}
+
+/** Live view of the holiday ship date; same pattern as useXmasCutoff. */
+export function useHolidayShip(): boolean {
+  const [active, setActive] = useState(() => holidayShipActive());
+  useEffect(() => {
+    const tick = () => setActive(holidayShipActive());
+    tick();
+    const id = window.setInterval(tick, 60_000);
+    return () => window.clearInterval(id);
+  }, []);
+  return active;
+}
