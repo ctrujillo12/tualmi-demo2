@@ -10,6 +10,19 @@ import { WELCOME_CODE, saveWelcomeCode } from '@/lib/discount';
 
 const STORAGE_KEY = 'tualmi_welcome_shown';
 
+/**
+ * Storage access, guarded. Browsers that block site data throw on ANY touch of
+ * localStorage, and this component sits in the root layout, so one unguarded
+ * read replaced every page with "Application error". Blocked storage now just
+ * means the popup can show again on the next full page load.
+ */
+function wasShown(): boolean {
+  try { return !!localStorage.getItem(STORAGE_KEY); } catch { return false; }
+}
+function markShown(): void {
+  try { localStorage.setItem(STORAGE_KEY, '1'); } catch { /* storage blocked */ }
+}
+
 // Landing-page design tokens — the same set PolicyPage and /invite use.
 /**
  * Fired by the header strip / hero links to open this popup on demand.
@@ -52,12 +65,12 @@ export default function WelcomePopup() {
 
   useEffect(() => {
     if (SUPPRESSED.some((p) => pathname?.startsWith(p))) return;
-    if (localStorage.getItem(STORAGE_KEY)) return;
+    if (wasShown()) return;
 
     const show = () => {
       if (firedRef.current) return;
       firedRef.current = true;
-      localStorage.setItem(STORAGE_KEY, '1');
+      markShown();
       setVisible(true);
     };
 
@@ -74,7 +87,7 @@ export default function WelcomePopup() {
   }, [pathname]);
 
   const dismiss = () => {
-    localStorage.setItem(STORAGE_KEY, '1');
+    markShown();
     setVisible(false);
   };
 
@@ -106,7 +119,7 @@ export default function WelcomePopup() {
       // a signup still lands on an anonymous cookie and can't trigger a
       // browse-abandon email.
       klaviyoIdentify(email);
-      localStorage.setItem(STORAGE_KEY, '1');
+      markShown();
     } catch (err) {
       setErrMsg(err instanceof Error ? err.message : 'something went wrong');
       setStatus('error');
