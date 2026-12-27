@@ -118,8 +118,8 @@ export default async function Home() {
         <div className="tl-mission-copy">
           <h2 className="tl-display">you don&apos;t have to look, dress, or act a certain way to belong outside.</h2>
           <p>
-            Tualmi makes <Link href="/products/juniper-pant">hiking pants</Link> and{' '}
-            <Link href="/products/sierra-shorts">hiking shorts</Link> designed for women from the start.
+            Tualmi makes <Link href="/products/sierra-shorts">women’s hiking shorts</Link> and{' '}
+            <Link href="/products/juniper-pant">flare hiking pants</Link>, designed for women from the start.
             Flattering fits, playful prints, and the performance to keep up with wherever you&apos;re headed.
           </p>
           <p>

@@ -210,7 +210,7 @@ export const PRODUCT_DETAILS: Record<string, FabricDetail> = {
       {
         q: 'Can I unfold the waistband?',
         a: 'Partly. It’s stitched down at the sides with the front and back left loose, so you can pull it up for a '
-         + 'bit more coverage, useful under a pack strap. It won’t open all the way out into a mid-rise. Elastic '
+         + 'bit more coverage, useful under a pack strap. It’s a mid-rise pant, and unfolding it won’t turn it into a high rise. Elastic '
          + 'tape holds it up, and there’s an internal drawstring if you want it tighter.',
       },
       {
@@ -228,6 +228,13 @@ export const PRODUCT_DETAILS: Record<string, FabricDetail> = {
       {
         q: 'Do they make that hiking-pant noise?',
         a: 'A bit of rustle when you walk. It’s a technical nylon, not a cotton pant.',
+      },
+      // Worded the way people search for it ("flare hiking pants"). Every fact
+      // in the answer is already in fit/features above.
+      {
+        q: 'Are the Juniper Pants flare hiking pants?',
+        a: 'Yes. They’re women’s hiking pants with a relaxed, flared leg, 4-way stretch and two cargo pockets. '
+         + 'Each hem has a drawcord, so you can cinch the flare in when the trail gets muddy.',
       },
     ],
     sizeChart: {

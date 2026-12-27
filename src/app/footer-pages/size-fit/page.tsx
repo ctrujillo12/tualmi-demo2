@@ -56,9 +56,9 @@ export default function SizeFitPage() {
           <Section key={handle} heading={`${name.toLowerCase()} size chart`}>
             <P>
               <Link href={`/products/${handle}`} style={{ color: maroon, fontWeight: 600 }}>
-                {name}
+                {`${name}, ${kind}`}
               </Link>
-              {`, ${kind}. `}
+              {'. '}
               {chart.note}
             </P>
             <DataTable
