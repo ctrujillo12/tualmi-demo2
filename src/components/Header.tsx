@@ -40,6 +40,9 @@ const RIGHT_LINKS = [
   { name: 'trail club', href: '/trail-club' },
 ];
 
+/** Phones show an icon instead of the text links; it opens this list. */
+const MENU_LINKS = [...LEFT_LINKS, ...RIGHT_LINKS];
+
 /**
  * Global site nav — rendered once from layout.tsx on every page.
  *
@@ -95,7 +98,18 @@ export default function Header() {
    * means the right colors are painted on the first frame, with no flash of
    * the wrong state while a matchMedia effect catches up.
    */
-  const overHero = isHome && !pastHero;
+  // Phone menu. Closes on navigation and on Escape.
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => { setMenuOpen(false); }, [pathname]);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
+
+  // The open menu needs the solid bar behind it, even at the top of the hero.
+  const overHero = isHome && !pastHero && !menuOpen;
 
   const linkStyle: React.CSSProperties = {
     fontFamily: sans,
@@ -145,7 +159,19 @@ export default function Header() {
         padding: '18px clamp(20px, 5.4vw, 100px)',
       }}
     >
-      <nav style={{ display: 'flex', alignItems: 'center', gap: 'clamp(20px, 3vw, 44px)' }}>
+      <button
+        type="button"
+        className="site-nav-menu-btn"
+        aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+        aria-expanded={menuOpen}
+        aria-controls="site-menu"
+        onClick={() => setMenuOpen((o) => !o)}
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden>
+          {menuOpen ? <path d="M5.5 5.5l13 13M18.5 5.5l-13 13" /> : <path d="M3 8.5h18M3 15.5h18" />}
+        </svg>
+      </button>
+      <nav className="site-nav-links" style={{ alignItems: 'center', gap: 'clamp(20px, 3vw, 44px)' }}>
         {LEFT_LINKS.map((l) => (
           <Link key={l.name} href={l.href} style={linkStyle}>
             {l.name}
@@ -158,7 +184,7 @@ export default function Header() {
       </Link>
       <nav className="site-nav-right" style={{ display: 'flex', alignItems: 'center', gap: 'clamp(20px, 3vw, 44px)' }}>
         {RIGHT_LINKS.map((l) => (
-          <Link key={l.name} href={l.href} style={linkStyle}>
+          <Link key={l.name} href={l.href} className="site-nav-wide" style={linkStyle}>
             {l.name}
           </Link>
         ))}
@@ -199,6 +225,15 @@ export default function Header() {
         </Link>
       </nav>
     </div>
+    {menuOpen && (
+      <nav id="site-menu" className="site-menu" aria-label="Menu">
+        {MENU_LINKS.map((l) => (
+          <Link key={l.name} href={l.href} onClick={() => setMenuOpen(false)}>
+            {l.name}
+          </Link>
+        ))}
+      </nav>
+    )}
     </header>
   );
 }

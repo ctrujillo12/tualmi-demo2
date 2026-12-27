@@ -79,15 +79,11 @@ export default async function Home() {
           <Image src={jh(129)} alt="Two friends dancing down a mountain road in Juniper Pants" fill quality={85} sizes="85vw" className="tl-hero-img" />
         </div>
         <div className="tl-hero-copy">
-          <div>
-            {/* The H1 says what we sell, for search. The tagline under it keeps
-                the big type but is a plain paragraph. */}
-            <h1 className="tl-kicker">women’s hiking clothes</h1>
-            <p className="tl-display">gear for a new kind of outdoorsy.</p>
-          </div>
+          {/* One line and one button. The page's H1 is the product heading just
+              below, so the hero doesn't have to explain what we sell. */}
+          <p className="tl-display">gear for a new kind of outdoorsy.</p>
           <div className="tl-hero-cta">
-            <Link href="/products/juniper-pant" className="tl-btn tl-btn-light">shop the juniper pant</Link>
-            <Link href="/collections" className="tl-link-light">shop all</Link>
+            <Link href="/products/juniper-pant" className="tl-btn tl-btn-light">shop pants</Link>
           </div>
         </div>
         {/* Black Friday: full-width bar pinned to the bottom edge of the hero,
@@ -97,7 +93,7 @@ export default async function Home() {
 
       <section id="collection" className="tl-section">
         <div className="tl-section-head">
-          <h2 className="tl-h2">the lineup</h2>
+          <h1 className="tl-h2">women’s hiking clothes</h1>
           <Link href="/collections" className="tl-link">shop all</Link>
         </div>
         <div className="tl-lineup">
