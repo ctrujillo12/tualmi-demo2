@@ -1548,9 +1548,28 @@ body { background: var(--cream); }
 .site-nav { display: grid !important; grid-template-columns: 1fr auto 1fr; align-items: center; }
 .site-nav-right { justify-content: flex-end; }
 .site-nav-logo { display: flex; justify-self: center; }
-.site-nav-logo img { height: 34px; width: auto; display: block; transition: filter .3s; }
-.site-nav-wrap[data-over-hero='true'] .site-nav-logo img { filter: brightness(0) invert(1) drop-shadow(0 1px 8px rgba(24,14,10,.35)); }
-@media (max-width: 640px) { .site-nav-logo img { height: 28px; } }
+/* Full logo. Inks with the nav links, so it always matches them. Kept small on
+   purpose: the wordmark's lowercase is about the height of the link text, so it
+   reads as part of the row. The nudge up lines it up with that text, since the
+   mountain hangs below its baseline. min-height keeps the bar's height fixed. */
+.site-nav { min-height: 70px; }
+@media (max-width: 640px) { .site-nav { min-height: 48px; } }
+.site-nav a { white-space: nowrap; }
+.site-nav-logo svg { width: 88px; height: auto; display: block; transform: translateY(-1.5px); transition: color .3s; }
+.site-nav-wrap[data-over-hero='true'] .site-nav-logo svg { filter: drop-shadow(0 1px 8px rgba(24,14,10,.35)); }
+@media (max-width: 1023px) { .site-nav-logo svg { width: 80px; } }
+@media (max-width: 767px) {
+  /* The phone hero opens on pale sky: dark ink, like the headline under it. */
+  .site-nav-wrap[data-over-hero='true'] .site-nav a,
+  .site-nav-wrap[data-over-hero='true'] .site-nav svg { color: #34402B; text-shadow: none; }
+  .site-nav-wrap[data-over-hero='true'] .site-nav-logo svg { filter: none; }
+}
+@media (max-width: 640px) { .site-nav-logo svg { width: 72px; transform: translateY(-1px); } }
+@media (max-width: 350px) {
+  .site-nav nav { gap: 10px !important; }
+  .site-nav nav a { font-size: 12px !important; }
+  .site-nav-logo svg { width: 66px; }
+}
 
 .ship-rotate { display: inline-grid; }
 .ship-rotate > span { grid-area: 1 / 1; animation: tl-rotate 10s infinite; }
@@ -1694,6 +1713,8 @@ body { background: var(--cream); }
   .tl-hero-pane-b { display: block; }
   .tl-hero-pane-b .tl-hero-img { object-position: 58% center; }
   .tl-hero-pane-b::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(20,24,14,.42), rgba(20,24,14,0) 34%); }
+  /* The left photo is bright sky; without this the cream logo and links wash out. */
+  .tl-hero-pane-a::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(20,24,14,.42), rgba(20,24,14,0) 30%); }
   .tl-hero-copy { left: 50%; padding: clamp(104px, 13vh, 132px) clamp(24px, 3vw, 48px) clamp(24px, 4vh, 44px); }
   .tl-hero-copy .tl-display { color: #fff; font-size: clamp(42px, 4.5vw, 84px); max-width: none; }
 }

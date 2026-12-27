@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import FreeShippingBar from '@/components/FreeShippingBar';
+import TualmiLogo from '@/components/TualmiLogo';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useCartStore } from '@/store/cartStore';
@@ -68,8 +69,11 @@ export default function Header() {
   useEffect(() => {
     if (!isHome) return;
     const onScroll = () => {
-      // Hero is 100vh — switch color once its bottom clears the nav.
-      setPastHero(window.scrollY > window.innerHeight - 60);
+      // Hero is 100vh — switch color once its bottom clears the nav. On phones
+      // the dark links and logo only suit the open sky at the very top of the
+      // photo, so the cream bar comes in as soon as the page moves.
+      const phone = window.innerWidth < 768;
+      setPastHero(window.scrollY > (phone ? 24 : window.innerHeight - 60));
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -150,8 +154,7 @@ export default function Header() {
       </nav>
       {/* The logo, centered and always the way home. */}
       <Link href="/" aria-label="Tualmi home" className="site-nav-logo">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images-2/logo2-maroon.png" alt="" />
+        <TualmiLogo />
       </Link>
       <nav className="site-nav-right" style={{ display: 'flex', alignItems: 'center', gap: 'clamp(20px, 3vw, 44px)' }}>
         {RIGHT_LINKS.map((l) => (
