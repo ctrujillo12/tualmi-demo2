@@ -1510,17 +1510,6 @@ body { background: var(--cream); }
   text-transform: lowercase;
   margin: 0;
 }
-/* Small line above the shop banner's tagline. It is that page's H1: what we
-   sell, in words people search for. */
-.tl-kicker {
-  font-family: var(--font-montserrat), system-ui, sans-serif;
-  font-weight: 700;
-  font-size: clamp(13px, 1.1vw, 16px);
-  letter-spacing: 0.04em;
-  line-height: 1.4;
-  text-transform: lowercase;
-  margin: 0 0 12px;
-}
 .tl-h2 {
   font-family: var(--font-display), Georgia, serif;
   font-weight: 400;
@@ -1657,7 +1646,10 @@ body { background: var(--cream); }
 .shop-banner::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(20,24,14,.5), rgba(20,24,14,0) 55%); }
 .shop-banner-copy { position: absolute; z-index: 1; left: clamp(16px, 5.4vw, 100px); right: 16px; bottom: clamp(20px, 4vh, 40px); }
 .shop-banner-copy .tl-display { font-size: clamp(42px, 6.4vw, 92px); max-width: 12em; }
-.shop-banner-tag { margin: 12px 0 0; max-width: 34em; font-family: var(--font-montserrat), system-ui, sans-serif; font-size: clamp(13px, 1.2vw, 16px); font-weight: 500; line-height: 1.5; color: rgba(255,255,255,.92); }
+.shop-banner-link { display: inline-block; margin-top: 10px; padding: 10px 0; font-family: var(--font-montserrat), system-ui, sans-serif; font-size: 15px; font-weight: 600; text-decoration: none; color: #fff; }
+.shop-banner-link span { display: inline-block; margin-left: 4px; transition: transform .2s ease; }
+.shop-banner-link:hover span { transform: translateX(4px); }
+.shop-title { margin-bottom: clamp(18px, 2.4vw, 30px); }
 .shop-wrap { max-width: none; padding: 22px clamp(16px, 5.4vw, 100px) 72px; }
 .shop-intro { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; margin-bottom: 26px; font-family: var(--font-montserrat), system-ui, sans-serif; font-size: 14px; font-weight: 500; color: var(--muted); }
 .shop-intro p { margin: 0; }
@@ -1735,12 +1727,12 @@ body { background: var(--cream); }
 .tl-club-photo { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; }
 @media (min-width: 900px) { .tl-club { grid-template-columns: 1fr 1fr; } }
 
-/* Short on desktop so the banner shows only mountains and never slices through
-   a person. Phones are tall enough to show the whole frame. */
-@media (min-width: 768px) { .shop-banner { height: clamp(300px, 26vw, 440px); } }
+/* The banner fills the first screen, so the whole photo shows. On a computer it
+   stops just short of the bottom so the product heading peeks in, and the
+   tagline is sized to end before the models' legs. */
+.shop-banner-img { object-position: center; }
+@media (min-width: 768px) { .shop-banner { height: calc(100svh - 84px); min-height: 460px; max-height: 1100px; } .shop-banner-img { object-position: 55% 56%; } .shop-banner-copy .tl-display { font-size: clamp(40px, 4.4vw, 84px); } }
 @media (max-width: 767px) { .shop-banner { height: 440px; } }
-/* Phones: the copy sits over the models, so the shade starts higher and darker. */
-@media (max-width: 767px) { .shop-banner::after { background: linear-gradient(to top, rgba(20,24,14,.72), rgba(20,24,14,.5) 45%, rgba(20,24,14,0) 78%); } }
 
 /* ── Every gallery photo sits in the same 2:3 frame ── */
 .pdp-tile, .pdp-swipe-slide { background-color: #fff; }

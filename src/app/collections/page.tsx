@@ -118,21 +118,22 @@ export default async function CollectionsPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
       <section className="shop-banner">
-        <Image src={jh(129)} alt="Mountains above a road in Jackson Hole, two friends dancing in Juniper Pants" fill priority quality={85} sizes="(max-width: 767px) 150vw, 100vw" style={{ objectFit: 'cover', objectPosition: 'center top' }} />
+        <Image src={jh(129)} alt="Mountains above a road in Jackson Hole, two friends dancing in Juniper Pants" fill priority quality={85} sizes="(max-width: 767px) 150vw, 100vw" style={{ objectFit: 'cover' }} className="shop-banner-img" />
         <div className="shop-banner-copy">
-          <h1 className="tl-kicker">shop women’s hiking pants and shorts</h1>
           <p className="tl-display">gear for a new kind of outdoorsy.</p>
-          <p className="shop-banner-tag">flare cargo pants and recycled nylon shorts. built for the trail, cute everywhere else.</p>
+          <Link href="/story" className="shop-banner-link">our story <span aria-hidden>→</span></Link>
         </div>
       </section>
       <section className="shop-wrap">
+        <h1 className="tl-h2 shop-title">women’s hiking pants and shorts</h1>
         <div className="shop-grid">
           {DROP_PRODUCTS.map((d) => d.colorways.map((cw) => (
             <ShopCard key={`${d.handle}-${cw.color}`} drop={d} colorway={cw} product={productFor(d.handle)} />
           ))).map((cards, i) => i === 0 ? [
             ...cards,
             <Link key="editorial" href="/jackson-hole" className="shop-editorial">
-              <Image src={jh(129)} alt="Two friends dancing down a mountain road in Juniper Pants" fill sizes="(max-width: 899px) 100vw, 50vw" style={{ objectFit: 'cover' }} />
+              {/* Not jh(129): that's the banner at the top of this page. */}
+              <Image src={jh(189)} alt="Two friends in Juniper Pants at a ranch fence beside a horse, mountains behind" fill sizes="(max-width: 899px) 100vw, 50vw" style={{ objectFit: 'cover' }} />
               <span className="shop-editorial-copy">
                 <span className="tl-display">jackson hole</span>
                 <span className="tl-bleed-link">see the lookbook</span>
