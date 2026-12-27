@@ -118,8 +118,9 @@ export default async function Home() {
         <div className="tl-mission-copy">
           <h2 className="tl-display">you don&apos;t have to look, dress, or act a certain way to belong outside.</h2>
           <p>
-            Tualmi makes technical outdoor gear designed for women from the start. Flattering fits,
-            playful prints, and the performance to keep up with wherever you&apos;re headed.
+            Tualmi makes <Link href="/products/juniper-pant">hiking pants</Link> and{' '}
+            <Link href="/products/sierra-shorts">hiking shorts</Link> designed for women from the start.
+            Flattering fits, playful prints, and the performance to keep up with wherever you&apos;re headed.
           </p>
           <p>
             We make everything with a WRAP Gold Standard certified manufacturer, sustainably,

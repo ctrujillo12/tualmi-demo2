@@ -1603,6 +1603,7 @@ body { background: var(--cream); }
 .tl-mission-copy { padding: clamp(40px, 7vw, 100px) clamp(20px, 6vw, 100px); align-self: center; color: var(--pine); }
 .tl-mission-copy .tl-display { font-size: clamp(36px, 4.4vw, 64px); margin-bottom: 26px; }
 .tl-mission-copy p { font-family: var(--font-montserrat), system-ui, sans-serif; font-size: 15px; line-height: 1.75; font-weight: 500; color: var(--muted); margin: 0 0 16px; max-width: 34em; }
+.tl-mission-copy p a { color: var(--pine); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .tl-mission-copy .tl-link { display: inline-block; margin-top: 8px; }
 @media (min-width: 900px) { .tl-mission { grid-template-columns: 1fr 1fr; } }
 
