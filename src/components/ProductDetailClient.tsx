@@ -6,6 +6,7 @@ import { useXmasCutoff, XMAS_CUTOFF_LABEL, useHolidayShip, HOLIDAY_SHIP_LABEL } 
 import HolidayShipNote from '@/components/HolidayShipNote';
 import { afterpayEligible, installmentLabel } from '@/lib/afterpay';
 import { PDP_LEAD } from '@/lib/community';
+import { photoAlt } from '@/lib/photoAlt';
 import React, { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -649,7 +650,7 @@ export default function ProductDetailClient({ product, initialColor, reviews }: 
                 >
                   <Image
                     src={image}
-                    alt={`${product.name} — ${selectedColor} ${i + 1}`}
+                    alt={photoAlt(image, `${product.name} in ${selectedColor}`)}
                     fill
                     // The first tile is the LCP element on desktop. Without
                     // priority it's lazy-loaded, so the browser doesn't even
@@ -705,7 +706,7 @@ export default function ProductDetailClient({ product, initialColor, reviews }: 
                   >
                     <Image
                       src={image}
-                      alt={`${product.name} — ${selectedColor} ${i + 1}`}
+                      alt={photoAlt(image, `${product.name} in ${selectedColor}`)}
                       fill
                       // The first slide is the mobile LCP. The rest are lazy:
                       // they are off-screen in the track until swiped to.
@@ -1531,7 +1532,7 @@ export default function ProductDetailClient({ product, initialColor, reviews }: 
         <ImageLightbox
           images={gallery}
           index={lightboxIdx}
-          alt={`${product.name} — ${selectedColor}`}
+          alt={`${product.name} in ${selectedColor}`}
           onClose={() => setLightboxIdx(null)}
           onIndexChange={setLightboxIdx}
         />

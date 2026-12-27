@@ -6,6 +6,7 @@ import { LOW_STOCK_LABEL } from '@/lib/lowStock';
 import { preorderSizes } from '@/lib/preorder';
 import { priceLabel, type DropProduct } from '@/lib/dropProducts';
 import { SHOP_COVERS } from '@/lib/community';
+import { photoAlt } from '@/lib/photoAlt';
 import type { Product } from '@/types';
 import { SalePrice, SaleRibbon } from '@/components/SalePrice';
 
@@ -37,7 +38,7 @@ export default function ShopCard({
     <div className="shop-card">
       <Link href={`/products/${drop.handle}?color=${encodeURIComponent(colorway.color)}`} className="shop-card-link">
         <div className="shop-card-photo">
-          <Image src={cover} alt={`${name} in ${colorway.color}`} fill sizes={sizes} className="shop-card-img" />
+          <Image src={cover} alt={photoAlt(cover, `${name} in ${colorway.color}`)} fill sizes={sizes} className="shop-card-img" />
           {cover !== colorway.image && (
             <Image src={colorway.image} alt="" fill sizes={sizes} className="shop-card-img shop-card-img-alt" />
           )}

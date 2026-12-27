@@ -1510,6 +1510,19 @@ body { background: var(--cream); }
   text-transform: lowercase;
   margin: 0;
 }
+/* Small line above a hero tagline. It is the page's H1: what we sell, in words
+   people search for. */
+.tl-kicker {
+  font-family: var(--font-montserrat), system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(13px, 1.1vw, 16px);
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+  text-transform: lowercase;
+  margin: 0 0 12px;
+}
+.tl-hero-copy .tl-kicker { color: var(--pine); }
+@media (min-width: 768px) { .tl-hero-copy .tl-kicker { color: #fff; } }
 .tl-h2 {
   font-family: var(--font-display), Georgia, serif;
   font-weight: 400;
@@ -1697,6 +1710,8 @@ body { background: var(--cream); }
    a person. Phones are tall enough to show the whole frame. */
 @media (min-width: 768px) { .shop-banner { height: clamp(300px, 26vw, 440px); } }
 @media (max-width: 767px) { .shop-banner { height: 440px; } }
+/* Phones: the copy sits over the models, so the shade starts higher and darker. */
+@media (max-width: 767px) { .shop-banner::after { background: linear-gradient(to top, rgba(20,24,14,.72), rgba(20,24,14,.5) 45%, rgba(20,24,14,0) 78%); } }
 
 /* ── Every gallery photo sits in the same 2:3 frame ── */
 .pdp-tile, .pdp-swipe-slide { background-color: #fff; }

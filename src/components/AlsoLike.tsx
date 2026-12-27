@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { photoAlt } from '@/lib/photoAlt';
 import Link from 'next/link';
 import { PRODUCT_COLORS, PRODUCT_COLOR_IMAGES, cardFraming } from '@/lib/productColors';
 import type { Product } from '@/types';
@@ -431,7 +432,7 @@ export default function AlsoLike({
                     {c.image && (
                       <Image
                         src={c.image}
-                        alt={`${c.name} in ${c.color}`}
+                        alt={photoAlt(c.image, `${c.name} in ${c.color}`)}
                         fill
                         /* Phone first: at 62% of a 390px screen the card is
                            about 240px wide, and the desktop cap is 360px.

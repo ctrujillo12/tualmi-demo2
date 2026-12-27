@@ -4,6 +4,7 @@ import Link from 'next/link';
 import QuickAdd from '@/components/QuickAdd';
 import ShopCard from '@/components/ShopCard';
 import { jh } from '@/lib/community';
+import { photoAlt } from '@/lib/photoAlt';
 import { getProduct } from '@/lib/products';
 import { DROP_PRODUCTS, priceLabel } from '@/lib/dropProducts';
 
@@ -119,7 +120,8 @@ export default async function CollectionsPage() {
       <section className="shop-banner">
         <Image src={jh(129)} alt="Mountains above a road in Jackson Hole, two friends dancing in Juniper Pants" fill priority quality={85} sizes="(max-width: 767px) 150vw, 100vw" style={{ objectFit: 'cover', objectPosition: 'center top' }} />
         <div className="shop-banner-copy">
-          <h1 className="tl-display">gear for a new kind of outdoorsy.</h1>
+          <h1 className="tl-kicker">shop women’s hiking pants and shorts</h1>
+          <p className="tl-display">gear for a new kind of outdoorsy.</p>
           <p className="shop-banner-tag">flare cargo pants and recycled nylon shorts. built for the trail, cute everywhere else.</p>
         </div>
       </section>
@@ -144,7 +146,7 @@ export default async function CollectionsPage() {
               <Link href="/products/trailblazing-tote" className="shop-card-photo" style={{ display: 'block' }}>
                 <Image
                   src="/images-2/tote/web/tote-1.jpg"
-                  alt={tote.name}
+                  alt={photoAlt('/images-2/tote/web/tote-1.jpg', tote.name)}
                   fill
                   sizes="(max-width: 768px) 50vw, 300px"
                   style={{ objectFit: 'cover' }}

@@ -1,3 +1,5 @@
+import { photoAlt } from '@/lib/photoAlt';
+
 /**
  * Every photo and video of people wearing Tualmi, in one list.
  *
@@ -135,7 +137,7 @@ const SIERRA_LIFESTYLE: CommunityItem[] = [
   id: f,
   type: 'image' as const,
   src: `${LIFE}/${f}.jpg`,
-  alt: `Sierra Shorts in ${color}, worn outdoors`,
+  alt: photoAlt(`${LIFE}/${f}.jpg`, `Sierra Shorts in ${color}, worn outdoors`),
   kind: 'editorial' as const,
   handle: 'sierra-shorts' as const,
   color,

@@ -79,7 +79,12 @@ export default async function Home() {
           <Image src={jh(129)} alt="Two friends dancing down a mountain road in Juniper Pants" fill quality={85} sizes="85vw" className="tl-hero-img" />
         </div>
         <div className="tl-hero-copy">
-          <h1 className="tl-display">gear for a new kind of outdoorsy.</h1>
+          <div>
+            {/* The H1 says what we sell, for search. The tagline under it keeps
+                the big type but is a plain paragraph. */}
+            <h1 className="tl-kicker">women’s hiking clothes</h1>
+            <p className="tl-display">gear for a new kind of outdoorsy.</p>
+          </div>
           <div className="tl-hero-cta">
             <Link href="/products/juniper-pant" className="tl-btn tl-btn-light">shop the juniper pant</Link>
             <Link href="/collections" className="tl-link-light">shop all</Link>

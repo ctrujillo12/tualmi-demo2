@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
+import { photoAlt } from '@/lib/photoAlt';
 
 /**
  * Full-screen photo viewer for the product gallery.
@@ -24,6 +25,7 @@ export default function ImageLightbox({
 }: {
   images: string[];
   index: number;
+  /** Names the viewer, and describes any photo missing from lib/photoAlt.ts. */
   alt: string;
   onClose: () => void;
   onIndexChange: (i: number) => void;
@@ -97,7 +99,7 @@ export default function ImageLightbox({
         <div className={`lightbox-figure${zoomed ? ' is-zoomed' : ''}`}>
           <Image
             src={images[index]}
-            alt={alt}
+            alt={photoAlt(images[index], alt)}
             fill
             sizes={zoomed ? '200vw' : '100vw'}
             quality={90}
