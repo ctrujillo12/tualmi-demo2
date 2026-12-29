@@ -60,11 +60,29 @@ export const PHONE_THEMES: Record<'dark' | 'blush' | 'pink', PhoneOptInTheme> = 
 };
 
 /** (555) 123-4567 as they type — never blocks input, just formats. */
-function formatUSPhone(value: string): string {
+export function formatUSPhone(value: string): string {
   const d = value.replace(/\D/g, '').slice(0, 10);
   if (d.length <= 3) return d;
   if (d.length <= 6) return `(${d.slice(0, 3)}) ${d.slice(3)}`;
   return `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`;
+}
+
+/** The consent wording, shared with /next so the two can never drift apart. */
+export function SmsConsentText({ linkColor }: { linkColor?: string }) {
+  return (
+    <>
+      Yes, text me. I agree to receive recurring marketing texts from Tualmi at
+      the number provided, including messages sent by autodialer. Consent is not
+      a condition of purchase. Msg &amp; data rates may apply. Reply STOP to
+      cancel, HELP for help.{' '}
+      <a
+        href="/footer-pages/privacy"
+        style={{ color: linkColor ?? 'inherit', textDecoration: 'underline' }}
+      >
+        Privacy Policy
+      </a>
+    </>
+  );
 }
 
 type Props = {
@@ -80,8 +98,6 @@ type Props = {
   subcopy?: string;
   /** Lowercase styling matches /invite + footer; popup uses sentence case. */
   lowercase?: boolean;
-  /** Where the number is sent. /next uses its own route so it joins the waitlist, not the club. */
-  endpoint?: string;
 };
 
 export default function PhoneOptIn({
@@ -92,7 +108,6 @@ export default function PhoneOptIn({
   headline = 'want it before everyone else?',
   subcopy = 'we text the drop link 24 hours before it goes out by email. that’s the only reason we’d text you.',
   lowercase = true,
-  endpoint = '/api/subscribe',
 }: Props) {
   const [phone, setPhone] = useState('');
   const [consent, setConsent] = useState(false);
@@ -110,7 +125,7 @@ export default function PhoneOptIn({
     setStatus('loading');
     setErrMsg('');
     try {
-      const res = await fetch(endpoint, {
+      const res = await fetch('/api/subscribe', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, phone, smsConsent: true, source, attribution: getAttribution(), ref: getReferralCode() }),
@@ -245,16 +260,7 @@ export default function PhoneOptIn({
           }}
         />
         <span>
-          Yes, text me. I agree to receive recurring marketing texts from Tualmi at
-          the number provided, including messages sent by autodialer. Consent is not
-          a condition of purchase. Msg &amp; data rates may apply. Reply STOP to
-          cancel, HELP for help.{' '}
-          <a
-            href="/footer-pages/privacy"
-            style={{ color: theme.muted, textDecoration: 'underline' }}
-          >
-            Privacy Policy
-          </a>
+          <SmsConsentText linkColor={theme.muted} />
         </span>
       </label>
 

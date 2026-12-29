@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import PhoneOptIn, { PHONE_THEMES } from '@/components/PhoneOptIn';
+import { formatUSPhone, SmsConsentText } from '@/components/PhoneOptIn';
 import { trackWaitlistJoin } from '@/lib/analytics';
 import { getAttribution } from '@/lib/attribution';
 import { klaviyoIdentify } from '@/lib/klaviyo';
@@ -14,8 +14,11 @@ import {
 /**
  * /next: the waitlist for the next drop.
  *
- * Email first, on its own. Only after she's in does the page ask for anything
- * else: share your link, three optional questions, an optional phone number.
+ * Laid out like other brands' waitlists: one photo, one headline, one sentence,
+ * one field, one button. No perk list. Then one ask per screen:
+ *   1. email          she's on the list as soon as this sends
+ *   2. phone          optional, skippable
+ *   3. share + a few optional questions
  *
  * This file ships to the browser, so it must not say what the pieces are.
  */
@@ -64,7 +67,7 @@ export default function NextDropPage() {
   }
 
   return (
-    <section className="next">
+    <section className={joined ? 'next next-joined' : 'next'}>
       <div className="next-photo">
         <div className="next-photo-fix">
           <Image
@@ -85,23 +88,29 @@ export default function NextDropPage() {
             <Joined email={joined.email} code={joined.code} />
           ) : (
             <>
-              <h1 className="tl-display">something new is coming.</h1>
+              <h1 className="tl-display">something&nbsp;new is&nbsp;coming.</h1>
               <p className="next-lede">
-                Two new pieces for girls who are tired of choosing between cute and actually works outside.
+                Two new pieces are on the way. Join the waitlist to see them first, vote on the
+                details, and shop before everyone else.
               </p>
               <form className="next-form" onSubmit={join}>
                 <input
                   className="next-field"
                   type="email"
-                  required
+                  inputMode="email"
                   autoComplete="email"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  enterKeyHint="go"
+                  required
                   placeholder="your email"
                   aria-label="Your email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                 />
                 <button className="next-send" type="submit" disabled={busy}>
-                  {busy ? 'one sec…' : 'let me in'}
+                  {busy ? 'one sec…' : 'join the waitlist'}
                 </button>
                 {error && <p className="next-err" role="alert">{error}</p>}
               </form>
@@ -109,11 +118,6 @@ export default function NextDropPage() {
                 We’ll email you about the drop and other Tualmi news. Unsubscribe anytime.{' '}
                 <a href="/footer-pages/privacy">Privacy policy</a>
               </p>
-              <ul className="next-perks">
-                <li>See the pieces before anyone else</li>
-                <li>Vote on the details while we’re still making them</li>
-                <li>Shop before it opens to everyone</li>
-              </ul>
             </>
           )}
         </div>
@@ -125,43 +129,86 @@ export default function NextDropPage() {
 // ─── After joining ────────────────────────────────────────────────────────────
 
 function Joined({ email, code }: { email: string; code: string | null }) {
-  const [smsDone, setSmsDone] = useState<null | { joinedSms: boolean }>(null);
+  const [step, setStep] = useState<'phone' | 'share'>('phone');
+  const [texts, setTexts] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
 
-  // The form she just used is gone, so move to the confirmation. Without this,
-  // phones can be left scrolled past it and screen readers say nothing.
+  // Each step replaces the last, so start it from the top and move focus to its
+  // heading. Without this, phones stay scrolled past it and screen readers say
+  // nothing.
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
-    heading.current?.scrollIntoView({ block: 'center' });
-  }, []);
+    window.scrollTo({ top: 0 });
+  }, [step]);
+
+  if (step === 'phone') {
+    return (
+      <>
+        <h1 className="tl-display" ref={heading} tabIndex={-1}>you’re on the list.</h1>
+        <p className="next-lede">Want a text the minute you can shop? Emails get buried.</p>
+        <PhoneStep email={email} onDone={(joinedSms) => { setTexts(joinedSms); setStep('share'); }} />
+      </>
+    );
+  }
 
   return (
     <>
-      <h1 className="tl-display" ref={heading} tabIndex={-1} style={{ outline: 'none' }}>you’re in.</h1>
-      <Share code={code} />
+      <h1 className="tl-display" ref={heading} tabIndex={-1}>{code ? 'want in a day early?' : 'that’s it, you’re in.'}</h1>
+      <Share code={code} texts={texts} />
       <Questions email={email} />
-      <div className="next-block">
-        {smsDone ? (
-          <p className="next-lede" style={{ margin: 0 }} role="status">
-            {smsDone.joinedSms ? 'Got it. We’ll text you when the list can shop.' : 'No problem, we’ll email you.'}
-          </p>
-        ) : (
-          <PhoneOptIn
-            email={email}
-            source="waitlist"
-            endpoint="/api/waitlist"
-            theme={PHONE_THEMES.blush}
-            headline="want a text when you can shop?"
-            subcopy="email gets buried. a text won’t."
-            onDone={setSmsDone}
-          />
-        )}
-      </div>
     </>
   );
 }
 
-function Share({ code }: { code: string | null }) {
+/** Her email is already saved, so skipping this is a real option, not a hidden one. */
+function PhoneStep({ email, onDone }: { email: string; onDone: (joinedSms: boolean) => void }) {
+  const [phone, setPhone] = useState('');
+  // TCPA: consent has to be her own tick. Never pre-check this.
+  const [consent, setConsent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (busy) return;
+    if (phone.replace(/\D/g, '').length !== 10) return setError('please enter a 10-digit phone number.');
+    if (!consent) return setError('tick the box so we’re allowed to text you.');
+    setBusy(true);
+    setError('');
+    try {
+      await post({ email, phone, smsConsent: true, attribution: getAttribution(), ref: getReferralCode() });
+      onDone(true);
+    } catch (err) {
+      setError(message(err));
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form className="next-form" onSubmit={submit} noValidate>
+      <input
+        className="next-field"
+        type="tel"
+        inputMode="tel"
+        autoComplete="tel-national"
+        enterKeyHint="go"
+        placeholder="(555) 123-4567"
+        aria-label="Phone number"
+        value={phone}
+        onChange={(e) => setPhone(formatUSPhone(e.target.value))}
+      />
+      <label className="next-consent">
+        <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+        <span><SmsConsentText /></span>
+      </label>
+      {error && <p className="next-err" role="alert">{error}</p>}
+      <button className="next-send" type="submit" disabled={busy}>{busy ? 'one sec…' : 'text me'}</button>
+      <button className="next-skip" type="button" onClick={() => onDone(false)}>no thanks, email is fine</button>
+    </form>
+  );
+}
+
+function Share({ code, texts }: { code: string | null; texts: boolean }) {
   const link = code ? `${PAGE_URL}?ref=${code}` : PAGE_URL;
   const [copied, setCopied] = useState(false);
   const [canShare, setCanShare] = useState(false);
@@ -183,7 +230,7 @@ function Share({ code }: { code: string | null }) {
         {/* No code means the referral store was down. Don't promise a reward we can't count. */}
         {code
           ? `Get ${FRIENDS_FOR_EARLY} friends to join with your link and you’ll shop a day before the rest of the list.`
-          : 'We’ll email you before anyone else sees it. Know someone who’d want in? Send them this.'}
+          : `We’ll ${texts ? 'text' : 'email'} you before anyone else sees it. Know someone who’d want in? Send them this.`}
       </p>
       <p className="next-linkbox">{link.replace('https://www.', '')}</p>
       <div className="next-actions">
