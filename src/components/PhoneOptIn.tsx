@@ -80,6 +80,8 @@ type Props = {
   subcopy?: string;
   /** Lowercase styling matches /invite + footer; popup uses sentence case. */
   lowercase?: boolean;
+  /** Where the number is sent. /next uses its own route so it joins the waitlist, not the club. */
+  endpoint?: string;
 };
 
 export default function PhoneOptIn({
@@ -90,6 +92,7 @@ export default function PhoneOptIn({
   headline = 'want it before everyone else?',
   subcopy = 'we text the drop link 24 hours before it goes out by email. that’s the only reason we’d text you.',
   lowercase = true,
+  endpoint = '/api/subscribe',
 }: Props) {
   const [phone, setPhone] = useState('');
   const [consent, setConsent] = useState(false);
@@ -107,7 +110,7 @@ export default function PhoneOptIn({
     setStatus('loading');
     setErrMsg('');
     try {
-      const res = await fetch('/api/subscribe', {
+      const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, phone, smsConsent: true, source, attribution: getAttribution(), ref: getReferralCode() }),

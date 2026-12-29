@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import { usePathname } from 'next/navigation';
 import PhoneOptIn, { PHONE_THEMES } from './PhoneOptIn';
 import { getAttribution } from '@/lib/attribution';
 import { getReferralCode } from '@/lib/referralClient';
@@ -40,6 +41,10 @@ export default function Footer() {
   // 'phone' = email is already saved, we're just asking for the number.
   const [stage, setStage]   = useState<'phone' | 'done'>('phone');
   const [joinedSms, setJoinedSms] = useState(false);
+
+  // /next has its own signup with its own promise; a second form offering 10%
+  // right under it would split people between two lists.
+  const showSignup = usePathname() !== '/next';
 
   const validEmail = email.includes('@');
 
@@ -102,7 +107,7 @@ export default function Footer() {
           </div>
 
           {/* Join the club */}
-          <div style={{ maxWidth: '420px', flex: '1 1 320px' }}>
+          {showSignup && <div style={{ maxWidth: '420px', flex: '1 1 320px' }}>
             <h3
               style={{
                 fontFamily: 'var(--font-display), Georgia, serif',
@@ -213,7 +218,7 @@ export default function Footer() {
                 )}
               </>
             )}
-          </div>
+          </div>}
         </div>
 
         {/* ── Big centered logo ── */}

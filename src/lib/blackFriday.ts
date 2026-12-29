@@ -179,9 +179,12 @@ export interface BfState {
  * 4pm flips happen on an open tab without a reload.
  */
 export function useBlackFriday(): BfState {
-  const [state, setState] = useState<BfState>({
-    ready: false, phase: 'before', active: false, hasEarly: false,
-  });
+  // Once the sale is over the first render says so. Starting from 'before' put
+  // "Black Friday early access is open" in the HTML of every page (what Google
+  // reads, and a flash for shoppers) long after the sale ended.
+  const [state, setState] = useState<BfState>(() => ({
+    ready: false, phase: Date.now() > BF_END_MS ? 'ended' : 'before', active: false, hasEarly: false,
+  }));
 
   useEffect(() => {
     captureBfAccess();

@@ -1,0 +1,278 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
+import PhoneOptIn, { PHONE_THEMES } from '@/components/PhoneOptIn';
+import { trackWaitlistJoin } from '@/lib/analytics';
+import { getAttribution } from '@/lib/attribution';
+import { klaviyoIdentify } from '@/lib/klaviyo';
+import { getReferralCode } from '@/lib/referralClient';
+import {
+  COLORS, FRIENDS_FOR_EARLY, GRIPES, SIZES, type Option, type WaitlistAnswers,
+} from '@/lib/waitlistOptions';
+
+/**
+ * /next: the waitlist for the next drop.
+ *
+ * Email first, on its own. Only after she's in does the page ask for anything
+ * else: share your link, three optional questions, an optional phone number.
+ *
+ * This file ships to the browser, so it must not say what the pieces are.
+ */
+
+const PAGE_URL = 'https://www.tualmi.com/next';
+const SHARE_TEXT = 'tualmi is making something new and the list sees it first. join with my link:';
+
+async function post(body: Record<string, unknown>) {
+  const res = await fetch('/api/waitlist', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'something went wrong. please try again.');
+  return data as { code?: string | null };
+}
+
+const message = (err: unknown) =>
+  err instanceof Error && err.message !== 'Failed to fetch'
+    ? err.message
+    : 'something went wrong. please try again.';
+
+export default function NextDropPage() {
+  const [email, setEmail] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [joined, setJoined] = useState<{ email: string; code: string | null } | null>(null);
+
+  async function join(e: React.FormEvent) {
+    e.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    setError('');
+    const address = email.trim();
+    try {
+      const { code } = await post({ email: address, attribution: getAttribution(), ref: getReferralCode() });
+      klaviyoIdentify(address);
+      trackWaitlistJoin();
+      setJoined({ email: address, code: code ?? null });
+    } catch (err) {
+      setError(message(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="next">
+      <div className="next-photo">
+        <div className="next-photo-fix">
+          <Image
+            src="/images-2/next/lookout.jpg"
+            alt="Two friends from behind, looking up at mountains wrapped in clouds"
+            fill
+            priority
+            quality={85}
+            sizes="(min-width: 900px) 50vw, 100vw"
+            className="next-photo-img"
+          />
+        </div>
+      </div>
+
+      <div className="next-panel">
+        <div className="next-inner">
+          {joined ? (
+            <Joined email={joined.email} code={joined.code} />
+          ) : (
+            <>
+              <h1 className="tl-display">something new is coming.</h1>
+              <p className="next-lede">
+                Two new pieces for girls who are tired of choosing between cute and actually works outside.
+              </p>
+              <form className="next-form" onSubmit={join}>
+                <input
+                  className="next-field"
+                  type="email"
+                  required
+                  autoComplete="email"
+                  placeholder="your email"
+                  aria-label="Your email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+                <button className="next-send" type="submit" disabled={busy}>
+                  {busy ? 'one sec…' : 'let me in'}
+                </button>
+                {error && <p className="next-err" role="alert">{error}</p>}
+              </form>
+              <p className="next-note">
+                We’ll email you about the drop and other Tualmi news. Unsubscribe anytime.{' '}
+                <a href="/footer-pages/privacy">Privacy policy</a>
+              </p>
+              <ul className="next-perks">
+                <li>See the pieces before anyone else</li>
+                <li>Vote on the details while we’re still making them</li>
+                <li>Shop before it opens to everyone</li>
+              </ul>
+            </>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ─── After joining ────────────────────────────────────────────────────────────
+
+function Joined({ email, code }: { email: string; code: string | null }) {
+  const [smsDone, setSmsDone] = useState<null | { joinedSms: boolean }>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+
+  // The form she just used is gone, so move to the confirmation. Without this,
+  // phones can be left scrolled past it and screen readers say nothing.
+  useEffect(() => {
+    heading.current?.focus({ preventScroll: true });
+    heading.current?.scrollIntoView({ block: 'center' });
+  }, []);
+
+  return (
+    <>
+      <h1 className="tl-display" ref={heading} tabIndex={-1} style={{ outline: 'none' }}>you’re in.</h1>
+      <Share code={code} />
+      <Questions email={email} />
+      <div className="next-block">
+        {smsDone ? (
+          <p className="next-lede" style={{ margin: 0 }} role="status">
+            {smsDone.joinedSms ? 'Got it. We’ll text you when the list can shop.' : 'No problem, we’ll email you.'}
+          </p>
+        ) : (
+          <PhoneOptIn
+            email={email}
+            source="waitlist"
+            endpoint="/api/waitlist"
+            theme={PHONE_THEMES.blush}
+            headline="want a text when you can shop?"
+            subcopy="email gets buried. a text won’t."
+            onDone={setSmsDone}
+          />
+        )}
+      </div>
+    </>
+  );
+}
+
+function Share({ code }: { code: string | null }) {
+  const link = code ? `${PAGE_URL}?ref=${code}` : PAGE_URL;
+  const [copied, setCopied] = useState(false);
+  const [canShare, setCanShare] = useState(false);
+  useEffect(() => { setCanShare(typeof navigator.share === 'function'); }, []);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      /* clipboard blocked: the link itself is selectable */
+    }
+  }
+
+  return (
+    <>
+      <p className="next-lede">
+        {/* No code means the referral store was down. Don't promise a reward we can't count. */}
+        {code
+          ? `Get ${FRIENDS_FOR_EARLY} friends to join with your link and you’ll shop a day before the rest of the list.`
+          : 'We’ll email you before anyone else sees it. Know someone who’d want in? Send them this.'}
+      </p>
+      <p className="next-linkbox">{link.replace('https://www.', '')}</p>
+      <div className="next-actions">
+        <button type="button" className="next-send" onClick={copy} aria-live="polite">
+          {copied ? 'copied' : 'copy link'}
+        </button>
+        {canShare ? (
+          <button
+            type="button"
+            className="next-send next-send-line"
+            onClick={() => { navigator.share({ text: SHARE_TEXT, url: link }).catch(() => { /* dismissed */ }); }}
+          >
+            share
+          </button>
+        ) : (
+          <a className="next-send next-send-line" href={`sms:?&body=${encodeURIComponent(`${SHARE_TEXT} ${link}`)}`}>
+            text it
+          </a>
+        )}
+      </div>
+    </>
+  );
+}
+
+function Questions({ email }: { email: string }) {
+  const [answers, setAnswers] = useState<WaitlistAnswers>({});
+  const [state, setState] = useState<'idle' | 'busy' | 'saved'>('idle');
+  const [error, setError] = useState('');
+
+  const one = (key: 'topSize' | 'bottomSize' | 'color') => (id: string) =>
+    setAnswers((a) => ({ ...a, [key]: a[key] === id ? undefined : id }));
+  const toggleGripe = (id: string) =>
+    setAnswers((a) => {
+      const now = a.gripes ?? [];
+      return { ...a, gripes: now.includes(id) ? now.filter((g) => g !== id) : [...now, id] };
+    });
+
+  const answered = Boolean(answers.topSize || answers.bottomSize || answers.color || answers.gripes?.length);
+
+  async function save() {
+    if (!answered || state === 'busy') return;
+    setState('busy');
+    setError('');
+    try {
+      await post({ email, answers });
+      setState('saved');
+    } catch (err) {
+      setError(message(err));
+      setState('idle');
+    }
+  }
+
+  if (state === 'saved') {
+    return (
+      <div className="next-block" role="status">
+        <h2 className="tl-h2">thank you, that helps.</h2>
+        <p className="next-lede" style={{ margin: '10px 0 0' }}>Watch your inbox for the first vote.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="next-block">
+      <h2 className="tl-h2">help us get it right</h2>
+      <Pills legend="what bugs you most about outdoor clothes?" options={GRIPES} on={(id) => Boolean(answers.gripes?.includes(id))} pick={toggleGripe} />
+      <Pills legend="which colors would you wear most?" options={COLORS} on={(id) => answers.color === id} pick={one('color')} />
+      <Pills legend="your size in tops" options={SIZES} on={(id) => answers.topSize === id} pick={one('topSize')} />
+      <Pills legend="your size in bottoms" options={SIZES} on={(id) => answers.bottomSize === id} pick={one('bottomSize')} />
+      <button type="button" className="next-send" style={{ marginTop: 22, width: '100%' }} disabled={!answered || state === 'busy'} onClick={save}>
+        {state === 'busy' ? 'saving…' : 'send my answers'}
+      </button>
+      {error && <p className="next-err" role="alert" style={{ marginTop: 10 }}>{error}</p>}
+    </div>
+  );
+}
+
+function Pills({ legend, options, on, pick }: {
+  legend: string; options: Option[]; on: (id: string) => boolean; pick: (id: string) => void;
+}) {
+  return (
+    <fieldset className="next-q">
+      <legend>{legend}</legend>
+      <div className={options === SIZES ? 'next-pills-row' : 'next-pills'}>
+        {options.map((o) => (
+          <button key={o.id} type="button" className="next-pill" aria-pressed={on(o.id)} onClick={() => pick(o.id)}>
+            {o.label}
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  );
+}

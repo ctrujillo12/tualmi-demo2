@@ -3,6 +3,7 @@
 import { AFTERPAY_ENABLED, AFTERPAY_SHORT } from '@/lib/afterpay';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useCartStore } from '@/store/cartStore';
 import {
   freeShippingProgress,
@@ -16,6 +17,7 @@ import { OPEN_EARLY_ACCESS_EVENT } from '@/components/WelcomePopup';
 import TierProgress from '@/components/TierProgress';
 import { useBlackFriday } from '@/lib/blackFriday';
 import { useXmasCutoff, XMAS_CUTOFF_LABEL } from '@/lib/holiday';
+import { WAITLIST_PROMO } from '@/lib/waitlistOptions';
 
 /**
  * Free-shipping messaging, shown in two places with the same numbers.
@@ -59,6 +61,8 @@ export default function FreeShippingBar({ variant = 'strip' }: { variant?: 'stri
   const items = useCartStore((s) => s.items);
   const bf = useBlackFriday();
   const xmas = useXmasCutoff();
+  // Not on /next itself, where it would link to the page you're on.
+  const promoteWaitlist = usePathname() !== '/next' && WAITLIST_PROMO;
   // Free shipping stays "$125+ before discount" during Black Friday — the
   // BF free-shipping code makes checkout agree (lib/blackFriday.ts).
   const total = rawTotal;
@@ -169,6 +173,16 @@ export default function FreeShippingBar({ variant = 'strip' }: { variant?: 'stri
             ✦ order by <strong>{XMAS_CUTOFF_LABEL}</strong> for christmas delivery
             <span className="ship-strip-world"> · US orders</span>
           </Link>
+        ) : bf.phase === 'ended' && promoteWaitlist ? (
+          // Next-drop waitlist takes turns with the regular lines. Turn it off
+          // with WAITLIST_PROMO in lib/waitlistOptions.ts.
+          <span className={AFTERPAY_ENABLED ? 'strip-turns strip-turns-3' : 'strip-turns'}>
+            <Link href="/next" style={{ color: 'inherit', textDecoration: 'none' }}>
+              something new is coming · <strong>get on the list →</strong>
+            </Link>
+            <span>free U.S. shipping on <strong>{money(FREE_SHIPPING_THRESHOLD)}+</strong>{world}</span>
+            {AFTERPAY_ENABLED && <span aria-hidden>{AFTERPAY_SHORT}</span>}
+          </span>
         ) : bf.phase === 'ended' ? (
           // Post-BF: back to the regular idle line.
           AFTERPAY_ENABLED ? (

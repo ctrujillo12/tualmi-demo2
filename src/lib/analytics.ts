@@ -135,3 +135,8 @@ export function trackCreatorCampaign(code: string): void {
     name: 'creator-code',
   } as unknown as Record<string, unknown>);
 }
+
+/** Someone joined the next-drop waitlist on /next. GA4's standard lead event. */
+export function trackWaitlistJoin(): void {
+  gtag('event', 'generate_lead', { lead_source: 'waitlist' });
+}

@@ -13,6 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE}/products/juniper-pant`, priority: 0.8 },
     { url: `${BASE}/products/trailblazing-tote`, priority: 0.6 },
     { url: `${BASE}/trail-club`, priority: 0.6 },
+    { url: `${BASE}/next`, priority: 0.6 },
     { url: `${BASE}/jackson-hole`, priority: 0.6 },
     { url: `${BASE}/in-the-wild`, priority: 0.5 },
     // Higher than the other policy pages on purpose: it is the page that
