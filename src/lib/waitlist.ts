@@ -1,17 +1,7 @@
-import { normalizeEmail, serviceClient } from './referrals';
-import { COLORS, GRIPES, SIZES, type Option, type WaitlistAnswers } from './waitlistOptions';
+import { serviceClient } from './referrals';
+import { GRIPES, SIZES, type Option, type WaitlistAnswers } from './waitlistOptions';
 
-/**
- * Server half of the next-drop waitlist. Used only by app/api/waitlist.
- *
- * Referrals here are separate from the 10%-off refer-a-friend programme in
- * lib/referrals.ts. They share the same personal code, but not the same count:
- *   - a friend counts when she is new to the WAITLIST, even if she is already
- *     in the Trailblazing Club
- *   - nobody gets a discount code; the reward is getting in a day early
- * The count is read from the public.signups backup table (source 'waitlist'),
- * so there is no migration to run.
- */
+/** Server half of the next-drop waitlist. Used only by app/api/waitlist. */
 
 export const WAITLIST_SOURCE = 'waitlist';
 export const WAITLIST_ANSWERS_SOURCE = 'waitlist-answers';
@@ -35,14 +25,12 @@ export function cleanAnswers(raw: unknown): WaitlistAnswers {
 
   const topSize = pick(r.topSize, SIZES);
   const bottomSize = pick(r.bottomSize, SIZES);
-  const color = pick(r.color, COLORS);
   const gripes = Array.isArray(r.gripes)
     ? GRIPES.map((g) => g.id).filter((id) => (r.gripes as unknown[]).includes(id))
     : [];
 
   if (topSize) out.topSize = topSize;
   if (bottomSize) out.bottomSize = bottomSize;
-  if (color) out.color = color;
   if (gripes.length) out.gripes = gripes;
   return out;
 }
@@ -63,62 +51,6 @@ export async function isOnWaitlist(email: string): Promise<boolean> {
   } catch (err) {
     console.error('[waitlist] could not check for an earlier signup:', err);
     return false;
-  }
-}
-
-export type Referrer = { email: string; friends: number };
-
-/**
- * Who owns this code, and how many friends have joined the waitlist with it.
- *
- * A friend counts once, for the first link she used. Your own address never
- * counts, including +alias and dotted-Gmail spellings of it. Returns null when
- * the code is unknown or anything goes wrong: a referral problem must never
- * cost a signup.
- */
-export async function waitlistReferrer(code: string): Promise<Referrer | null> {
-  const supabase = serviceClient();
-  if (!supabase) return null;
-  const clean = code.trim().toUpperCase();
-  try {
-    const { data: owner } = await supabase
-      .from('referral_codes')
-      .select('email, normalized')
-      .eq('code', clean)
-      .maybeSingle();
-    if (!owner) return null;
-
-    const { data: viaLink, error } = await supabase
-      .from('signups')
-      .select('email')
-      .eq('source', WAITLIST_SOURCE)
-      .eq('ref', clean)
-      .limit(200);
-    if (error) throw new Error(error.message);
-
-    const emails = [...new Set((viaLink ?? []).map((r) => r.email as string))];
-    if (emails.length === 0) return { email: owner.email as string, friends: 0 };
-
-    const { data: rows, error: rowsError } = await supabase
-      .from('signups')
-      .select('email, ref')
-      .eq('source', WAITLIST_SOURCE)
-      .in('email', emails)
-      .order('created_at', { ascending: true });
-    if (rowsError) throw new Error(rowsError.message);
-
-    const seen = new Set<string>();
-    let friends = 0;
-    for (const row of rows ?? []) {
-      const who = normalizeEmail(row.email as string);
-      if (seen.has(who)) continue;
-      seen.add(who); // the earliest row decides who gets the credit
-      if (who !== owner.normalized && row.ref === clean) friends += 1;
-    }
-    return { email: owner.email as string, friends };
-  } catch (err) {
-    console.error('[waitlist] could not count referrals:', err);
-    return null;
   }
 }
 

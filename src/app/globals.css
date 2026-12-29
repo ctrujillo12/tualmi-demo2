@@ -2038,10 +2038,15 @@ body { background: var(--cream); }
    button are on screen without scrolling. svh, not vh: Instagram and TikTok open
    links in a browser with its own bars. The site header floats over the photo. */
 .next { display: flex; flex-direction: column; min-height: 100svh; background: var(--cream); color: var(--pine); }
-.next-photo { position: relative; flex: 1 0 clamp(210px, 68vw, 300px); background: #b9c4c0; }
+.next-photo { position: relative; flex: 1 0 clamp(210px, 64vw, 300px); background: #b9c4c0; }
 .next-photo-fix { position: absolute; inset: 0; overflow: hidden; }
 .next-photo-img { object-fit: cover; object-position: center bottom; }
 .next-panel { padding: 24px 20px 26px; text-align: center; }
+/* Small phones: less photo, and pan down it so both heads clear the header. */
+@media (max-width: 899px) and (max-height: 610px) {
+  .next-photo { flex-basis: clamp(180px, 54vw, 210px); }
+  .next-photo-img { object-position: center 72%; }
+}
 /* After joining, phones drop the photo: too little room left to show it uncropped. */
 @media (max-width: 899px) {
   .next-joined .next-photo { display: none; }
@@ -2049,7 +2054,7 @@ body { background: var(--cream); }
 }
 .next-inner { width: 100%; max-width: 440px; margin: 0 auto; }
 .next-panel .tl-display { font-size: clamp(32px, 10.3vw, 52px); text-wrap: balance; outline: none; }
-.next-lede, .next-note, .next-field, .next-send, .next-skip, .next-consent, .next-q legend, .next-pill, .next-linkbox, .next-err {
+.next-lede, .next-note, .next-field, .next-send, .next-consent, .next-q legend, .next-pill, .next-err {
   font-family: var(--font-montserrat), system-ui, sans-serif;
 }
 .next-lede { margin: 10px 0 18px; font-size: 15px; font-weight: 500; line-height: 1.55; color: var(--muted); text-wrap: balance; }
@@ -2059,19 +2064,12 @@ body { background: var(--cream); }
 .next-field::placeholder { color: var(--muted); opacity: 1; }
 .next-send { min-height: 52px; border: 0; border-radius: 0; padding: 0 20px; background: var(--pine); color: #fff; font-size: 15px; font-weight: 700; text-transform: lowercase; cursor: pointer; touch-action: manipulation; }
 .next-send:disabled { opacity: .55; cursor: default; }
-.next-skip { min-height: 44px; border: 0; background: none; color: var(--muted); font-size: 14px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; touch-action: manipulation; }
 .next-consent { display: flex; align-items: flex-start; gap: 12px; padding: 4px 0; text-align: left; font-size: 12px; font-weight: 500; line-height: 1.5; color: var(--muted); cursor: pointer; }
 .next-consent input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--pine); cursor: pointer; }
 .next-note { margin: 10px 0 0; font-size: 12px; font-weight: 500; line-height: 1.5; color: var(--muted); }
 .next-note a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .next-err { margin: 0; font-size: 13px; font-weight: 600; color: #B3341F; }
-.next-field:focus-visible, .next-send:focus-visible, .next-skip:focus-visible, .next-pill:focus-visible, .next-consent input:focus-visible { outline: 2px solid #A9503A; outline-offset: 2px; }
-.next-block { margin-top: 32px; padding-top: 28px; border-top: 1px solid var(--line); }
-.next-block .tl-h2 { font-size: 30px; }
-.next-linkbox { margin: 0 0 10px; padding: 14px 16px; background: #fff; border: 1.5px solid var(--pine); font-size: 14px; font-weight: 600; word-break: break-all; user-select: all; }
-.next-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.next-actions > :only-child { grid-column: 1 / -1; }
-.next-send-line { background: transparent; color: var(--pine); border: 1.5px solid var(--pine); display: flex; align-items: center; justify-content: center; text-decoration: none; }
+.next-field:focus-visible, .next-send:focus-visible, .next-pill:focus-visible, .next-consent input:focus-visible { outline: 2px solid #A9503A; outline-offset: 2px; }
 .next-q { border: 0; margin: 22px 0 0; padding: 0; min-width: 0; }
 .next-q legend { width: 100%; padding: 0; margin-bottom: 10px; font-size: 14px; font-weight: 600; text-transform: lowercase; }
 .next-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }

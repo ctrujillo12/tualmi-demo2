@@ -61,7 +61,8 @@ export const PHONE_THEMES: Record<'dark' | 'blush' | 'pink', PhoneOptInTheme> = 
 
 /** (555) 123-4567 as they type — never blocks input, just formats. */
 export function formatUSPhone(value: string): string {
-  const d = value.replace(/\D/g, '').slice(0, 10);
+  // Autofill often adds the country code. No US area code starts with 1.
+  const d = value.replace(/\D/g, '').replace(/^1/, '').slice(0, 10);
   if (d.length <= 3) return d;
   if (d.length <= 6) return `(${d.slice(0, 3)}) ${d.slice(3)}`;
   return `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`;

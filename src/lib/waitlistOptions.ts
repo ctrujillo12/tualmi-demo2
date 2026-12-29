@@ -15,33 +15,29 @@
  */
 export const WAITLIST_PROMO = true;
 
-/** Friends who need to join from someone's link before she gets in a day early. */
-export const FRIENDS_FOR_EARLY = 3;
-
 export type Option = { id: string; label: string };
 
 /** The answer ids are stored on the Klaviyo profile. Change labels freely, ids never. */
 export const SIZES: Option[] = ['2XS', 'XS', 'S', 'M', 'L', 'XL', '2XL'].map((s) => ({ id: s, label: s }));
 
+/**
+ * From the complaints that keep coming up in reviews of the kinds of pieces
+ * we're making. Worded so each one could be about any outdoor clothes: if a
+ * new one would tip someone off about what the pieces are, reword it.
+ */
 export const GRIPES: Option[] = [
-  { id: 'fit', label: 'the fit' },
-  { id: 'length', label: 'the length' },
-  { id: 'pockets', label: 'useless pockets' },
-  { id: 'looks', label: 'how it looks' },
-  { id: 'price', label: 'the price' },
-];
-
-export const COLORS: Option[] = [
-  { id: 'blue', label: 'blues' },
-  { id: 'green', label: 'greens' },
-  { id: 'pink', label: 'pinks' },
-  { id: 'purple', label: 'purples' },
-  { id: 'neutral', label: 'neutrals' },
+  { id: 'pockets', label: 'pockets too small' },
+  { id: 'waist', label: 'gaps at the waist' },
+  { id: 'length', label: 'never the right length' },
+  { id: 'boxy', label: 'boxy fit' },
+  { id: 'hot', label: 'too hot' },
+  { id: 'slips', label: 'won’t stay put' },
+  { id: 'swishy', label: 'swishy fabric' },
+  { id: 'pilling', label: 'pills fast' },
 ];
 
 export type WaitlistAnswers = {
   topSize?: string;
   bottomSize?: string;
-  color?: string;
   gripes?: string[];
 };

@@ -6,7 +6,7 @@ import { DEFAULT_OG, DEFAULT_TWITTER } from '@/lib/og';
 // lives in NextDropPage. Nothing here, or in the preview image, says what the
 // pieces are: keep it that way until the reveal.
 const TITLE = 'Something new is coming | Tualmi';
-const DESCRIPTION = 'Get on the list to see it first, vote on the details, and shop before everyone else.';
+const DESCRIPTION = 'Get on the list to see it first and shop before everyone else.';
 const IMAGE = '/og/next-og.jpg';
 
 export const metadata: Metadata = {
