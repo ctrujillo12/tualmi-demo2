@@ -83,7 +83,7 @@ export default async function Home() {
               below, so the hero doesn't have to explain what we sell. */}
           <p className="tl-display">gear for a new kind of outdoorsy.</p>
           <div className="tl-hero-cta">
-            <Link href="/products/juniper-pant" className="tl-btn tl-btn-light">shop pants</Link>
+            <Link href="/products/juniper-pant" className="tl-btn tl-btn-light">shop juniper pants</Link>
           </div>
         </div>
         {/* Black Friday: full-width bar pinned to the bottom edge of the hero,
