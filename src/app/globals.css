@@ -2011,48 +2011,6 @@ body { background: var(--cream); }
   .bfh-long { display: none; }
 }
 
-/* ── Homepage: hero, then three big photos (components/HeroNow.tsx) ────────
-   The hero stops just short of the screen so the photos show underneath it. */
-.tl-hero { height: calc(100svh - 84px); min-height: 556px; }
-.tl-hero-what { margin: 0 0 14px; font-family: var(--font-montserrat), system-ui, sans-serif; font-size: 15px; font-weight: 600; line-height: 1.4; color: #fff; text-shadow: 0 1px 10px rgba(20,24,14,.55); }
-@media (max-width: 767px) { .tl-hero-pane-a::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(20,24,14,.5), rgba(20,24,14,0) 30%); } }
-
-.tl-now { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px 0; background: var(--cream); }
-.tl-now-tile { position: relative; display: block; overflow: hidden; aspect-ratio: 5 / 8; background: var(--line); color: #fff; text-decoration: none; }
-.tl-now-next { grid-column: 1 / -1; aspect-ratio: 4 / 5; color: var(--pine); }
-/* Its words sit in the open sky, like the phone hero, so nothing covers the photo. */
-.tl-now-next.tl-now-tile::after { display: none; }
-.tl-now-next .tl-now-copy { top: 60px; bottom: auto; }
-.tl-now-img { object-fit: cover; transition: transform .6s ease; }
-.tl-now-tile::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(20,24,14,.78), rgba(20,24,14,.3) 34%, rgba(20,24,14,0) 58%); }
-.tl-now-tag, .tl-now-copy { position: absolute; z-index: 1; left: 12px; }
-.tl-now-tag { top: 12px; padding: 6px 11px; background: var(--cream); color: var(--pine); }
-.tl-now-copy { right: 10px; bottom: 16px; display: flex; flex-direction: column; align-items: flex-start; }
-.tl-now-copy .tl-display { font-size: clamp(25px, 7vw, 34px); }
-.tl-now-next .tl-display { font-size: clamp(38px, 11vw, 52px); }
-.tl-now-tag, .tl-now-what, .tl-now-go, .tl-now-ship { font-family: var(--font-montserrat), system-ui, sans-serif; font-size: 12px; font-weight: 600; line-height: 1.35; text-transform: lowercase; }
-.tl-now-what { margin-top: 6px; font-weight: 500; }
-.tl-now-go { margin-top: 12px; font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
-.tl-now-ship { margin-top: 5px; font-size: 11px; font-weight: 500; opacity: .9; }
-.tl-now-next .tl-now-what { font-size: 14px; }
-.tl-now-next .tl-now-go { display: inline-flex; align-items: center; min-height: 46px; margin-top: 14px; padding: 0 24px; background: var(--pine); color: #fff; font-size: 14px; font-weight: 600; text-decoration: none; }
-.shop-card-what { margin: 2px 0 0; font-family: var(--font-montserrat), system-ui, sans-serif; font-size: 13px; font-weight: 500; line-height: 1.4; color: var(--pine); text-transform: lowercase; }
-@media (min-width: 768px) {
-  .tl-hero { height: calc(100svh - 96px); }
-  .tl-hero-pane-b::after { background: linear-gradient(to bottom, rgba(20,24,14,.42), rgba(20,24,14,0) 34%), linear-gradient(to top, rgba(20,24,14,.5), rgba(20,24,14,0) 30%); }
-  .tl-now { grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 6px 0; }
-  .tl-now-tile, .tl-now-next { grid-column: auto; aspect-ratio: 3 / 4; }
-  .tl-now-tag, .tl-now-copy { left: clamp(16px, 2vw, 32px); }
-  .tl-now-tag { top: clamp(16px, 2vw, 28px); font-size: 13px; padding: 7px 13px; }
-  .tl-now-copy { bottom: clamp(20px, 2.2vw, 36px); }
-  .tl-now-next .tl-now-copy { top: clamp(64px, 6vw, 96px); }
-  .tl-now-copy .tl-display, .tl-now-next .tl-display { font-size: clamp(30px, 3.5vw, 60px); }
-  .tl-now-what, .tl-now-next .tl-now-what { font-size: 14px; margin-top: 8px; }
-  .tl-now-go { font-size: 14px; margin-top: 14px; }
-  .tl-now-ship { font-size: 13px; }
-}
-@media (hover: hover) { .tl-now-tile:hover .tl-now-img { transform: scale(1.03); } }
-
 /* ── /next: the next-drop waitlist ───────────────────────────────────────── */
 /* Phones: the photo takes whatever height the form doesn't need, so the field and
    button are on screen without scrolling. svh, not vh: Instagram and TikTok open

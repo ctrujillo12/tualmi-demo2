@@ -75,12 +75,11 @@ export default function Header() {
   useEffect(() => {
     if (!isHome) return;
     const onScroll = () => {
-      // Switch color once the hero photo's bottom reaches the nav. On phones
+      // Hero is 100vh — switch color once its bottom clears the nav. On phones
       // the dark links and logo only suit the open sky at the very top of the
       // photo, so the cream bar comes in as soon as the page moves.
       const phone = window.innerWidth < 768;
-      const hero = document.querySelector<HTMLElement>('.tl-hero')?.offsetHeight ?? window.innerHeight;
-      setPastHero(window.scrollY > (phone ? 24 : hero - 95));
+      setPastHero(window.scrollY > (phone ? 24 : window.innerHeight - 60));
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });

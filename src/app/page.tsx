@@ -3,7 +3,6 @@ import Image from 'next/image';
 import Link from 'next/link';
 import CommunityRow from '@/components/CommunityRow';
 import ShopCard from '@/components/ShopCard';
-import HeroNow from '@/components/HeroNow';
 import BlackFridayHero from '@/components/BlackFridayHero';
 import { HOME_ROW, jh } from '@/lib/community';
 import { getProduct } from '@/lib/products';
@@ -51,17 +50,6 @@ const QUOTES = [
   { text: 'Every time I wear them I have gotten at least 3 compliments from random strangers!', who: 'Katie D', what: 'sierra shorts' },
 ];
 
-// On people and outdoors, like the pants. The studio frame shows on hover.
-const GRID_COVERS: Record<string, string> = {
-  Picnic: '/images-2/lifestyle/picnic-life-4.jpg',
-  Confetti: '/images-2/lifestyle/confetti-life-1.jpg',
-};
-// "Juniper" and "Sierra" mean nothing to someone new.
-const WHAT_IT_IS: Record<string, string> = {
-  'juniper-pant': 'flare hiking pants',
-  'sierra-shorts': 'hiking shorts',
-};
-
 export default async function Home() {
   const [shortsProduct, pantProduct] = await Promise.all([
     getProduct('sierra-shorts').catch(() => null),
@@ -91,11 +79,10 @@ export default async function Home() {
           <Image src={jh(129)} alt="Two friends dancing down a mountain road in Juniper Pants" fill quality={85} sizes="85vw" className="tl-hero-img" />
         </div>
         <div className="tl-hero-copy">
-          {/* One button. The line above it tells a first-time visitor what we sell.
-              Restocks and the next collection are the photos below (HeroNow). */}
+          {/* One line and one button. The page's H1 is the product heading just
+              below, so the hero doesn't have to explain what we sell. */}
           <p className="tl-display">gear for a new kind of outdoorsy.</p>
-          <div className="tl-hero-foot">
-            <p className="tl-hero-what">hiking pants and shorts, made for women.</p>
+          <div className="tl-hero-cta">
             <Link href="/products/juniper-pant" className="tl-btn tl-btn-light">shop pants</Link>
           </div>
         </div>
@@ -104,8 +91,6 @@ export default async function Home() {
         <BlackFridayHero />
       </section>
 
-      <HeroNow prices={Object.fromEntries(DROP_PRODUCTS.map((d) => [d.handle, productFor(d.handle)?.price ?? d.price]))} />
-
       <section id="collection" className="tl-section">
         <div className="tl-section-head">
           <h1 className="tl-h2">women’s hiking clothes</h1>
@@ -113,25 +98,9 @@ export default async function Home() {
         </div>
         <div className="tl-lineup">
           {lineup.map(({ d, c }) => (
-            <ShopCard
-              key={`${d.handle}-${c.color}`}
-              drop={d}
-              colorway={c}
-              product={productFor(d.handle)}
-              cover={GRID_COVERS[c.color]}
-              what={WHAT_IT_IS[d.handle]}
-            />
+            <ShopCard key={`${d.handle}-${c.color}`} drop={d} colorway={c} product={productFor(d.handle)} />
           ))}
         </div>
-      </section>
-
-      <section className="tl-quotes" aria-label="Customer reviews">
-        {QUOTES.map((q) => (
-          <figure key={q.who}>
-            <blockquote className="tl-quote">&ldquo;{q.text}&rdquo;</blockquote>
-            <figcaption>{q.who} · {q.what}</figcaption>
-          </figure>
-        ))}
       </section>
 
       <Link href="/jackson-hole" className="tl-bleed" aria-label="See the Jackson Hole lookbook">
@@ -159,6 +128,15 @@ export default async function Home() {
           </p>
           <Link href="/story" className="tl-link">read our full story</Link>
         </div>
+      </section>
+
+      <section className="tl-quotes" aria-label="Customer reviews">
+        {QUOTES.map((q) => (
+          <figure key={q.who}>
+            <blockquote className="tl-quote">&ldquo;{q.text}&rdquo;</blockquote>
+            <figcaption>{q.who} · {q.what}</figcaption>
+          </figure>
+        ))}
       </section>
 
       <section id="socials" className="tl-section tl-section-row">
