@@ -95,8 +95,7 @@ export default function NextDropPage() {
             <>
               <h1 className="tl-display">something&nbsp;new is&nbsp;coming.</h1>
               <p className="next-lede">
-                Two new pieces are on the way. Join the waitlist to see them first and shop
-                before everyone else.
+                New pieces are coming. Sign up for the next drop.
               </p>
               <form className="next-form" onSubmit={join}>
                 <input

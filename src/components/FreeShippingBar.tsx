@@ -61,8 +61,12 @@ export default function FreeShippingBar({ variant = 'strip' }: { variant?: 'stri
   const items = useCartStore((s) => s.items);
   const bf = useBlackFriday();
   const xmas = useXmasCutoff();
-  // Not on /next itself, where it would link to the page you're on.
-  const promoteWaitlist = usePathname() !== '/next' && WAITLIST_PROMO;
+  // While WAITLIST_PROMO is on (lib/waitlistOptions.ts), the header strip is only
+  // the next-drop waitlist, cart or no cart. A sale or the Christmas cutoff still
+  // outranks it. Not on /next itself, where it would link to the page you're on.
+  const pathname = usePathname();
+  const waitlistStrip =
+    variant === 'strip' && WAITLIST_PROMO && pathname !== '/next' && bf.phase === 'ended' && !bf.active && !xmas;
   // Free shipping stays "$125+ before discount" during Black Friday — the
   // BF free-shipping code makes checkout agree (lib/blackFriday.ts).
   const total = rawTotal;
@@ -117,13 +121,14 @@ export default function FreeShippingBar({ variant = 'strip' }: { variant?: 'stri
   // Keyed so the event fires when the message changes, not on every render.
   const lastTracked = useRef<string | null>(null);
   useEffect(() => {
-    if (!started || qualified) return;
+    // Nothing to measure when the strip isn't showing a shipping message.
+    if (!started || qualified || waitlistStrip) return;
     const nudge = secondPairClears ? 'second_pair' : 'plain';
     const key = `${variant}:${nudge}:${total}`;
     if (lastTracked.current === key) return;
     lastTracked.current = key;
     trackShippingNudge(nudge, total / 100);
-  }, [started, qualified, secondPairClears, total, variant]);
+  }, [started, qualified, secondPairClears, total, variant, waitlistStrip]);
 
   // ── Header strip ──
   // Always the plain version. There is no room here for a sentence, and the
@@ -131,6 +136,14 @@ export default function FreeShippingBar({ variant = 'strip' }: { variant?: 'stri
   if (variant === 'strip') {
     // While the sale applies to this visitor, the header is the tier ladder.
     if (bf.active) return <TierProgress variant="strip" />;
+
+    if (waitlistStrip) {
+      return (
+        <Link href="/next" className="ship-strip" data-qualified="false">
+          <span className="ship-strip-text">new collection in development · <strong>join the waitlist →</strong></span>
+        </Link>
+      );
+    }
 
     // Tacked onto every state so "free US shipping" never reads as "US only"
     // to the international half of the audience.
@@ -173,16 +186,6 @@ export default function FreeShippingBar({ variant = 'strip' }: { variant?: 'stri
             ✦ order by <strong>{XMAS_CUTOFF_LABEL}</strong> for christmas delivery
             <span className="ship-strip-world"> · US orders</span>
           </Link>
-        ) : bf.phase === 'ended' && promoteWaitlist ? (
-          // Next-drop waitlist takes turns with the regular lines. Turn it off
-          // with WAITLIST_PROMO in lib/waitlistOptions.ts.
-          <span className={AFTERPAY_ENABLED ? 'strip-turns strip-turns-3' : 'strip-turns'}>
-            <Link href="/next" style={{ color: 'inherit', textDecoration: 'none' }}>
-              something new is coming · <strong>get on the list →</strong>
-            </Link>
-            <span>free U.S. shipping on <strong>{money(FREE_SHIPPING_THRESHOLD)}+</strong>{world}</span>
-            {AFTERPAY_ENABLED && <span aria-hidden>{AFTERPAY_SHORT}</span>}
-          </span>
         ) : bf.phase === 'ended' ? (
           // Post-BF: back to the regular idle line.
           AFTERPAY_ENABLED ? (

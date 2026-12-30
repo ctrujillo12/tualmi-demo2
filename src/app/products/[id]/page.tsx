@@ -6,6 +6,7 @@ import ProductDetailClient from '@/components/ProductDetailClient';
 import { getProduct } from '@/lib/products';
 import type { Product } from '@/types';
 import { getSummary } from '@/lib/reviews';
+import { finishRefreshes } from '@/lib/finishRefreshes';
 import ProductReviews from '@/components/ProductReviews';
 import AlsoLike from '@/components/AlsoLike';
 import { FREE_SHIPPING_THRESHOLD, FLAT_SHIPPING_CENTS } from '@/lib/shipping';
@@ -152,6 +153,9 @@ export default async function ProductPage({
   }
 
   // ── Full product page: shorts & pant ──
+  // Lets the cached reads below finish refreshing after the response is sent.
+  finishRefreshes();
+
   // Started together rather than chained: reviews don't depend on the product,
   // and awaiting them in sequence would add their latency to a page that
   // already waits on Shopify. The review read is cached for five minutes and

@@ -19,17 +19,23 @@ export default function ShopCard({
   colorway,
   product,
   sizes = '(max-width: 899px) 50vw, 25vw',
+  cover: coverProp,
+  what,
 }: {
   drop: DropProduct;
   colorway: DropProduct['colorways'][number];
   product: Product | null;
   sizes?: string;
+  /** Lead photo, instead of the usual one for this colorway. */
+  cover?: string;
+  /** Plain words for what it is, e.g. "flare hiking pants". */
+  what?: string;
 }) {
   const name = drop.name.replace(/^the /, '');
   const price = product?.price ?? drop.price;
   const compareAt = product?.compareAtPrice;
   const onSale = compareAt !== undefined && compareAt > price;
-  const cover = SHOP_COVERS[drop.handle]?.[colorway.color] ?? colorway.image;
+  const cover = coverProp ?? SHOP_COVERS[drop.handle]?.[colorway.color] ?? colorway.image;
   const runningLow = isColorwayRunningLow(product, colorway.color);
   // Any size of this colorway selling as a preorder right now (lib/preorderConfig.ts
   // + live Shopify stock). Goes away on its own once the restock is received.
@@ -43,7 +49,7 @@ export default function ShopCard({
             <Image src={colorway.image} alt="" fill sizes={sizes} className="shop-card-img shop-card-img-alt" />
           )}
           {onPreorder ? (
-            <span className="stock-tag stock-tag--card stock-tag--preorder">back on preorder</span>
+            <span className="stock-tag stock-tag--card stock-tag--preorder">restocking · preorder</span>
           ) : (
             runningLow && <span className="stock-tag stock-tag--card">{LOW_STOCK_LABEL}</span>
           )}
@@ -51,6 +57,7 @@ export default function ShopCard({
           <SaleRibbon cents={price} />
         </div>
         <p className="shop-card-name">{name}</p>
+        {what && <p className="shop-card-what">{what}</p>}
         <p className="shop-card-meta">
           <span className="shop-card-swatch" style={{ background: colorway.swatch }} />
           {colorway.color.toLowerCase()}

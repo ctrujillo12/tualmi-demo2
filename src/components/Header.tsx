@@ -6,6 +6,7 @@ import TualmiLogo from '@/components/TualmiLogo';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useCartStore } from '@/store/cartStore';
+import { WAITLIST_PROMO } from '@/lib/waitlistOptions';
 
 const sans   = 'var(--font-montserrat), system-ui, sans-serif';
 /* Brick rather than the old #34402B maroon: it sits in the palette beside
@@ -37,6 +38,8 @@ const LEFT_LINKS = [
 ];
 
 const RIGHT_LINKS = [
+  // The waitlist for the next collection. Comes and goes with WAITLIST_PROMO.
+  ...(WAITLIST_PROMO ? [{ name: 'next drop', href: '/next' }] : []),
   { name: 'trail club', href: '/trail-club' },
 ];
 
@@ -72,11 +75,12 @@ export default function Header() {
   useEffect(() => {
     if (!isHome) return;
     const onScroll = () => {
-      // Hero is 100vh — switch color once its bottom clears the nav. On phones
+      // Switch color once the hero photo's bottom reaches the nav. On phones
       // the dark links and logo only suit the open sky at the very top of the
       // photo, so the cream bar comes in as soon as the page moves.
       const phone = window.innerWidth < 768;
-      setPastHero(window.scrollY > (phone ? 24 : window.innerHeight - 60));
+      const hero = document.querySelector<HTMLElement>('.tl-hero')?.offsetHeight ?? window.innerHeight;
+      setPastHero(window.scrollY > (phone ? 24 : hero - 95));
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });

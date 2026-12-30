@@ -95,19 +95,12 @@ const REVALIDATE_SECONDS = 60;
  * the connection and then never completed the write — and nothing in the
  * default stack puts a ceiling on how long that takes to give up.
  *
- * ── WHY THIS IS 10s AND NOT 4s ───────────────────────────────────────────
- * It was 4s for two days, on the reasoning that four seconds is "far past a
- * healthy Supabase read". That reasoning was wrong, and production said so:
- * 150 aborted reads across 115 visitors in 40 hours, against roughly 20
- * genuine network failures in the equivalent window before the ceiling
- * existed. A large share of reads from this function legitimately take longer
- * than four seconds — so the ceiling was not catching hangs, it was cutting
- * off reads that were about to succeed.
- *
- * Ten seconds is still a bound, which is the point: it ends the unbounded
- * hang that started all this. It is not a latency target. If reads are
- * routinely taking anywhere near this long, that is the actual problem and
- * this constant is not where it gets fixed.
+ * ── IF THE LOGS FILL WITH TIMEOUTS, DON'T RAISE THIS ─────────────────────
+ * It went from 4s to 10s on the theory that reads were slow, and the errors
+ * kept coming. They were not slow: the server was being frozen partway through
+ * a background refresh, and the timer fired when the next visitor woke it.
+ * The tell is an error logged milliseconds after its request began. Fixed in
+ * lib/finishRefreshes.ts.
  */
 const READ_TIMEOUT_MS = 10_000;
 
