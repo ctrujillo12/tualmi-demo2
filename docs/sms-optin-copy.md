@@ -12,8 +12,8 @@ phone number costs you nothing.
 
 > **you're in ✦**
 >
-> **want it before everyone else?**
-> we text the drop link 24 hours before it goes out by email. that's the only reason we'd text you.
+> **want a text when something new drops?**
+> just the link, when it's live. that's the only reason we'd text you.
 >
 > `[ (555) 123-4567 ]  [ text me ]`
 >

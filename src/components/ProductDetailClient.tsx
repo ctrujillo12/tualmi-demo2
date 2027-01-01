@@ -1433,18 +1433,12 @@ export default function ProductDetailClient({ product, initialColor, reviews }: 
                   >
                     opens friday · 11am pt
                   </div>
-                  <p style={{ ...bodyStyle, fontSize: '12px', textAlign: 'center', marginTop: '10px', lineHeight: 1.7 }}>
-                    Club members shop 24 hours early.{' '}
-                    <Link href="/trail-club" style={{ color: maroon, fontWeight: 600, textUnderlineOffset: '3px' }}>
-                      join the club →
-                    </Link>
-                  </p>
                 </>
               ) : (
                 /* ── Not sellable yet (coming soon) ── */
                 <>
                   <Link
-                    href="/trail-club"
+                    href="/next"
                     style={{
                       display: 'block',
                       boxSizing: 'border-box',
@@ -1461,10 +1455,10 @@ export default function ProductDetailClient({ product, initialColor, reviews }: 
                       textDecoration: 'none',
                     }}
                   >
-                    join the club for early access
+                    join the waitlist
                   </Link>
                   <p style={{ ...bodyStyle, fontSize: '12px', textAlign: 'center', marginTop: '10px', lineHeight: 1.7 }}>
-                    Trailblazers get 24-hour early access before anyone else.
+                    See it first and shop before everyone else.
                   </p>
                 </>
               )}

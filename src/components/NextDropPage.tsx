@@ -7,6 +7,7 @@ import { trackWaitlistJoin } from '@/lib/analytics';
 import { getAttribution } from '@/lib/attribution';
 import { klaviyoIdentify } from '@/lib/klaviyo';
 import { GRIPES, SIZES, type Option, type WaitlistAnswers } from '@/lib/waitlistOptions';
+import { markWaitlistJoined, postWaitlist as post, waitlistError as message } from '@/lib/waitlistClient';
 
 /**
  * /next: the waitlist for the next drop.
@@ -16,22 +17,6 @@ import { GRIPES, SIZES, type Option, type WaitlistAnswers } from '@/lib/waitlist
  *
  * This file ships to the browser, so it must not say what the pieces are.
  */
-
-async function post(body: Record<string, unknown>): Promise<{ sms?: boolean }> {
-  const res = await fetch('/api/waitlist', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || 'something went wrong. please try again.');
-  return data;
-}
-
-const message = (err: unknown) =>
-  err instanceof Error && err.message !== 'Failed to fetch'
-    ? err.message
-    : 'something went wrong. please try again.';
 
 export default function NextDropPage() {
   const [email, setEmail] = useState('');
@@ -63,6 +48,7 @@ export default function NextDropPage() {
       });
       klaviyoIdentify(address);
       trackWaitlistJoin();
+      markWaitlistJoined();
       setJoined({ email: address, texts: Boolean(sms) });
     } catch (err) {
       setError(message(err));
@@ -95,7 +81,7 @@ export default function NextDropPage() {
             <>
               <h1 className="tl-display">something&nbsp;new is&nbsp;coming.</h1>
               <p className="next-lede">
-                New pieces are coming. Sign up for the next drop.
+                Two new pieces are coming. Get on the waitlist to see them first and shop before everyone else.
               </p>
               <form className="next-form" onSubmit={join}>
                 <input
@@ -172,7 +158,7 @@ function Joined({ email, texts }: { email: string; texts: boolean }) {
 
   return (
     <>
-      <h1 className="tl-display" ref={heading} tabIndex={-1}>you’re on the list.</h1>
+      <h1 className="tl-display" ref={heading} tabIndex={-1}>you’re on the waitlist.</h1>
       <p className="next-lede">We’re still making changes. Got a sec to help us get it right?</p>
       <Questions email={email} onDone={() => setAnswered(true)} />
     </>

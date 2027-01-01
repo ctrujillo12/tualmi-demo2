@@ -251,6 +251,9 @@ export async function POST(req: NextRequest) {
   // referrer). Replaces the old manual "how did you find us?" dropdown.
   const properties: Record<string, string> = {};
   if (source) properties.signup_source = source;
+  // Asked about hikes on the trail club page. signup_source gets overwritten by
+  // the next form they use, so this is what to segment on for event emails.
+  if (source === 'invite' || source === 'event-rsvp') properties.trail_club = 'yes';
 
   if (attribution && typeof attribution === 'object') {
     const ALLOWED = [

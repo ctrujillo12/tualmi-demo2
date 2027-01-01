@@ -7,6 +7,9 @@ import { getAttribution } from '@/lib/attribution';
 import { klaviyoIdentify } from '@/lib/klaviyo';
 import { getReferralCode } from '@/lib/referralClient';
 import { WELCOME_CODE, saveWelcomeCode } from '@/lib/discount';
+import { trackWaitlistJoin } from '@/lib/analytics';
+import { WAITLIST_PROMO } from '@/lib/waitlistOptions';
+import { hasJoinedWaitlist, markWaitlistJoined, postWaitlist, waitlistError } from '@/lib/waitlistClient';
 
 const STORAGE_KEY = 'tualmi_welcome_shown';
 
@@ -37,7 +40,9 @@ const soft    = '#6F6B54';
 const rule    = '#E6DFCC';
 
 /**
- * Newsletter prompt, shown once per browser.
+ * Trail mail (newsletter) prompt, shown once per browser. Promises 10% off and
+ * news, nothing else: early access belongs to the waitlist, which is offered as
+ * a one-tap second step once the email is in.
  *
  * Timing: 3s after load on mobile (or on first real scroll, whichever comes
  * first), 1.2s on desktop. Marked as seen the moment it appears, so it never
@@ -51,6 +56,10 @@ export default function WelcomePopup() {
   // Phone ask lives on the success screen — the email is already captured by
   // then, so it can never cost us the email conversion.
   const [smsStage, setSmsStage] = useState<'ask' | 'done'>('ask');
+  // One-tap waitlist step. 'hidden' when there's no drop to wait for, or this
+  // browser already joined.
+  const [waitlist, setWaitlist] = useState<'hidden' | 'ask' | 'busy' | 'joined'>('hidden');
+  const [waitErr, setWaitErr]   = useState('');
   const firedRef                = useRef(false);
 
   useEffect(() => {
@@ -109,6 +118,7 @@ export default function WelcomePopup() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? 'something went wrong');
+      setWaitlist(WAITLIST_PROMO && !hasJoinedWaitlist() ? 'ask' : 'hidden');
       setStatus('success');
       // Pre-apply the 10% so the offer is real the moment they keep shopping,
       // instead of a code they have to go dig out of an email. Skipped if a
@@ -125,6 +135,23 @@ export default function WelcomePopup() {
       setStatus('error');
     }
   };
+
+  async function joinWaitlist() {
+    if (waitlist === 'busy') return;
+    setWaitlist('busy');
+    setWaitErr('');
+    try {
+      // onTrailMail: she just joined the newsletter, so she still gets its welcome email.
+      await postWaitlist({ email: email.trim(), attribution: getAttribution(), onTrailMail: true });
+      trackWaitlistJoin();
+      markWaitlistJoined();
+      setWaitlist('joined');
+    } catch (err) {
+      setWaitErr(waitlistError(err));
+      setWaitlist('ask');
+    }
+  }
+  const asking = waitlist === 'ask' || waitlist === 'busy';
 
   if (!visible) return null;
 
@@ -192,17 +219,49 @@ export default function WelcomePopup() {
 
         {status === 'success' ? (
           <div>
-            <p style={eyebrow}>welcome to the club</p>
+            <p style={eyebrow}>welcome to trail mail</p>
             <h2 style={{ ...heading, margin: '0 0 14px' }}>you&apos;re in ✦</h2>
             <p style={{ ...bodyText, margin: '0 0 14px' }}>
-              here&apos;s 10% off your first order — already applied at checkout.
+              here&apos;s 10% off your first order, already applied at checkout.
             </p>
             <div style={codeChip}>{WELCOME_CODE}</div>
             <p style={{ ...bodyText, fontSize: '12px', margin: '12px 0 0' }}>
-              it&apos;s in your inbox too, for whenever you&apos;re ready.
+              save the code if you&apos;ll be back on another device.
             </p>
 
-            {smsStage === 'ask' ? (
+            {asking ? (
+              <div style={{ marginTop: '24px', paddingTop: '22px', borderTop: `1px solid ${rule}` }}>
+                <p style={{ ...bodyText, fontSize: '15px', fontWeight: 700, color: maroon, lineHeight: 1.5, margin: '0 0 14px' }}>
+                  want first dibs on our next drop too?
+                </p>
+                <button
+                  onClick={joinWaitlist}
+                  disabled={waitlist === 'busy'}
+                  style={{
+                    display: 'block', width: '100%',
+                    backgroundColor: maroon, color: 'white',
+                    fontFamily: sans, fontSize: '14px', fontWeight: 700,
+                    textTransform: 'lowercase',
+                    border: 'none', borderRadius: '100px',
+                    padding: '14px', cursor: 'pointer',
+                    opacity: waitlist === 'busy' ? 0.6 : 1,
+                  }}
+                >
+                  {waitlist === 'busy' ? 'one sec…' : 'add me to the waitlist too'}
+                </button>
+                {waitErr && (
+                  <p role="alert" style={{ fontFamily: sans, fontSize: '12px', fontWeight: 500, color: '#B85C49', margin: '10px 0 0' }}>
+                    {waitErr}
+                  </p>
+                )}
+              </div>
+            ) : waitlist === 'joined' ? (
+              <p role="status" style={{ ...bodyText, fontWeight: 700, color: maroon, marginTop: '24px', paddingTop: '22px', borderTop: `1px solid ${rule}` }}>
+                you&apos;re on the waitlist ✦ we&apos;ll email you before anyone else sees it.
+              </p>
+            ) : null}
+
+            {!asking && smsStage === 'ask' ? (
               <div style={{ marginTop: '24px', paddingTop: '22px', borderTop: `1px solid ${rule}` }}>
                 <PhoneOptIn
                   email={email}
@@ -216,11 +275,12 @@ export default function WelcomePopup() {
             <button
               onClick={dismiss}
               style={{
-                marginTop: '26px', display: 'block', width: '100%',
-                backgroundColor: maroon, color: 'white',
+                marginTop: asking ? '10px' : '26px', display: 'block', width: '100%',
+                // Steps back to an outline while the waitlist button is the main one.
+                backgroundColor: asking ? 'transparent' : maroon, color: asking ? maroon : 'white',
                 fontFamily: sans, fontSize: '14px', fontWeight: 700,
                 textTransform: 'lowercase',
-                border: 'none', borderRadius: '100px',
+                border: asking ? `1.5px solid ${maroon}` : 'none', borderRadius: '100px',
                 padding: '14px', cursor: 'pointer',
               }}
             >
@@ -229,7 +289,7 @@ export default function WelcomePopup() {
           </div>
         ) : (
           <>
-            <p style={eyebrow}>the trailblazing club</p>
+            <p style={eyebrow}>trail mail</p>
             <h2 style={heading}>get 10% off your first order when you sign up.</h2>
 
             <ul
@@ -240,8 +300,8 @@ export default function WelcomePopup() {
             >
               {[
                 '10% off, the second you join',
-                'special perks, discounts + early access to new drops',
-                'insider info and behind-the-scenes sneak peeks',
+                'news on drops, restocks and hikes',
+                'behind-the-scenes sneak peeks',
               ].map((perk) => (
                 <li
                   key={perk}

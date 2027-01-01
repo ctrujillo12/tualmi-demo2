@@ -6,9 +6,9 @@ import ClubEventsPage from '@/components/ClubEventsPage';
 // The URL is /trail-club. The old /invite URL 308-redirects here (see
 // next.config.js) so referral links (?ref=) already sent out keep working.
 export const metadata: Metadata = {
-  title: 'The Trailblazing Club',
+  title: 'Trail Club',
   description:
-    'Join the Tualmi Trailblazing Club: in-person hikes and meetups for women who spend time outside. See what we’ve done, and save your spot at the next one.',
+    'The Tualmi trail club: in-person hikes and meetups for women who spend time outside. See what we’ve done, and save your spot at the next one.',
   alternates: { canonical: '/trail-club' },
 };
 

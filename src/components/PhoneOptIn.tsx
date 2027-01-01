@@ -106,8 +106,8 @@ export default function PhoneOptIn({
   source,
   theme,
   onDone,
-  headline = 'want it before everyone else?',
-  subcopy = 'we text the drop link 24 hours before it goes out by email. that’s the only reason we’d text you.',
+  headline = 'want a text when something new drops?',
+  subcopy = 'just the link, when it’s live. that’s the only reason we’d text you.',
   lowercase = true,
 }: Props) {
   const [phone, setPhone] = useState('');

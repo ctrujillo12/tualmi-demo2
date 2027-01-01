@@ -380,7 +380,7 @@ export default function CartPage() {
             </button>
             {ready && !canShop && (
               <p style={{ fontFamily: sans, fontSize: '12px', fontWeight: 500, color: soft, textAlign: 'center', margin: '12px 0 0', lineHeight: 1.6 }}>
-                Checkout opens Friday at 11am PT. Club members get 24-hour early access.
+                Checkout opens Friday at 11am PT.
               </p>
             )}
 

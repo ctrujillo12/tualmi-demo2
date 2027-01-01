@@ -54,10 +54,12 @@ Note: product **prices and titles** come from Shopify, not from these files.
 | Product pages (fabric, care, fit, size chart) | `src/lib/productDetails.ts` |
 | Product page SEO + preview text | `src/app/products/[id]/page.tsx` |
 | Scrolling announcement bar | `src/components/AnnouncementBar.tsx` → `MESSAGE` |
-| Footer links + "join the club" | `src/components/Footer.tsx` |
-| Welcome popup | `src/components/WelcomePopup.tsx` |
+| Footer links + 10% signup (trail mail) | `src/components/Footer.tsx` |
+| Popup (trail mail 10%, then the waitlist) | `src/components/WelcomePopup.tsx` |
 | Phone/SMS opt-in wording | `src/components/PhoneOptIn.tsx` |
-| Trailblazing club page | `src/app/trail-club/page.tsx` |
+| Trail club page | `src/components/ClubEventsPage.tsx`, events in `src/lib/events.ts` |
+| Waitlist page (/next) | `src/components/NextDropPage.tsx` |
+| Waitlist on the homepage | `src/components/HomeWaitlist.tsx` |
 | Site title + description (search results) | `src/app/layout.tsx` |
 
 ### Policy pages

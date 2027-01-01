@@ -10,12 +10,13 @@ import { WELCOME_CODE, saveWelcomeCode } from '@/lib/discount';
 import { UPCOMING_EVENTS, PAST_EVENTS, type ClubEvent } from '@/lib/events';
 
 /**
- * /invite - the Trailblazing Club page.
+ * /trail-club - hikes and meetups.
  *
  * It used to be a bare newsletter signup. The ask is now "come to the next
  * event": the upcoming event leads (RSVP form), the past events prove the club
- * is real (photo galleries), and the original email signup lives at the bottom
- * (#join) for people who just want the 10% off. Content comes from
+ * is real (photo galleries), and "tell me about the next hike" sits at the
+ * bottom (#join). That form joins the same newsletter list as the popup, so it
+ * says so, and tags the profile trail_club (api/subscribe). Content comes from
  * lib/events.ts - edit that file, not this one, to change events.
  *
  * The welcome popup stays suppressed here (see WelcomePopup SUPPRESSED): this
@@ -231,7 +232,7 @@ function RsvpForm({ event }: { event: ClubEvent }) {
         setStep('error');
         return;
       }
-      // An RSVP is also a club signup, so the welcome offer is theirs too.
+      // An RSVP is also a newsletter signup, so the welcome offer is theirs too.
       saveWelcomeCode();
       setTexting(sendSms);
       setStep('done');
@@ -247,7 +248,7 @@ function RsvpForm({ event }: { event: ClubEvent }) {
         href="#join"
         style={{ ...primaryBtn(true), display: 'block', boxSizing: 'border-box', textAlign: 'center', textDecoration: 'none' }}
       >
-        details coming soon. join the club to hear first
+        details coming soon. tell me when
       </a>
     );
   }
@@ -353,7 +354,7 @@ function RsvpForm({ event }: { event: ClubEvent }) {
       )}
       {step === 'error' && <p style={small}>{errorMsg}</p>}
       <p style={{ fontFamily: sans, fontSize: '11px', fontWeight: 500, color: ink, margin: 0, lineHeight: 1.6 }}>
-        free. also joins the club emails, so you get 10% off your first order. unsubscribe any time.
+        free. also signs you up for trail mail, our newsletter, with 10% off your first order. unsubscribe any time.
       </p>
     </div>
   );
@@ -490,7 +491,7 @@ function UpcomingCard({ event }: { event: ClubEvent }) {
               href="#join"
               style={{ ...primaryBtn(true), display: 'block', boxSizing: 'border-box', textAlign: 'center', textDecoration: 'none', padding: '16px 28px', fontSize: '16px' }}
             >
-              details soon. join the club to hear first →
+              details soon. tell me when →
             </a>
           )}
         </div>
@@ -517,11 +518,11 @@ function PastCard({ event, onOpen }: { event: ClubEvent; onOpen: (index: number)
         aria-label={hasPhotos ? `open photos from ${event.title}` : undefined}
         style={{
           position: 'relative', display: 'block', width: '100%', aspectRatio: '4 / 5',
-          border: 'none', padding: 0, background: cream, cursor: hasPhotos ? 'pointer' : 'default',
+          border: 'none', padding: 0, background: event.coverBg ?? cream, cursor: hasPhotos ? 'pointer' : 'default',
         }}
       >
         {cover ? (
-          <Image src={cover} alt={event.title} fill sizes="(max-width: 1000px) 50vw, 33vw" style={{ objectFit: 'cover' }} />
+          <Image src={cover} alt={event.title} fill sizes="(max-width: 1000px) 50vw, 33vw" style={{ objectFit: event.coverFit ?? 'cover' }} />
         ) : (
           <PhotoPlaceholder label="photos coming soon" />
         )}
@@ -566,7 +567,7 @@ function PastCard({ event, onOpen }: { event: ClubEvent; onOpen: (index: number)
   );
 }
 
-// ─── The original email signup, kept for people who just want the perk ──────
+// ─── "Tell me about the next hike" ───────────────────────────────────────────
 
 type JoinStep = 'email' | 'loading' | 'phone' | 'success' | 'error';
 
@@ -611,6 +612,8 @@ function JoinForm() {
           email={email}
           source="invite"
           theme={SAGE_PHONE_THEME}
+          headline="want a text about the next hike?"
+          subcopy="we’ll text you when it’s set."
           onDone={({ joinedSms: j }) => { setJoinedSms(j); setStep('success'); }}
         />
       </div>
@@ -619,9 +622,8 @@ function JoinForm() {
   if (step === 'success') {
     return (
       <p style={{ fontFamily: sans, fontSize: '14px', fontWeight: 600, color: sageDeep, margin: 0, textTransform: 'lowercase' }}>
-        you’re in ✦ 10% off your first order with code{' '}
-        <span style={{ letterSpacing: '0.1em' }}>{WELCOME_CODE}</span>
-        {joinedSms ? '. you’ll get the drop link by text first.' : '. it’s in your inbox too.'}
+        you’re in ✦ we’ll {joinedSms ? 'text' : 'email'} you when the next hike is set. and here’s 10% off your
+        first order: <span style={{ letterSpacing: '0.1em' }}>{WELCOME_CODE}</span>
       </p>
     );
   }
@@ -646,7 +648,7 @@ function JoinForm() {
           onClick={submit} disabled={!validEmail}
           style={{ padding: '13px 26px', background: 'none', border: 'none', fontFamily: sans, fontSize: '14px', fontWeight: 700, color: sageDeep, cursor: validEmail ? 'pointer' : 'default', opacity: validEmail ? 1 : 0.5, textTransform: 'lowercase', whiteSpace: 'nowrap' }}
         >
-          {step === 'error' ? 'retry' : 'join'}
+          {step === 'error' ? 'retry' : 'tell me'}
         </button>
       </div>
       {step === 'error' && (
@@ -671,26 +673,18 @@ export default function ClubEventsPage() {
           id="join"
           style={{ marginTop: sectionGap, maxWidth: '680px', marginLeft: 'auto', marginRight: 'auto', textAlign: 'center', scrollMarginTop: '96px' }}
         >
-          <p style={eyebrow}>{hasUpcoming ? 'can’t make it?' : 'first dibs'}</p>
+          <p style={eyebrow}>{hasUpcoming ? 'can’t make it?' : 'next time'}</p>
           <h2
             style={{
               fontFamily: 'var(--font-display), Georgia, serif', fontWeight: 400, fontSize: 'clamp(30.7px, 4.6vw, 48.6px)',
               letterSpacing: '-0.015em', lineHeight: 1.15, color: sageDeep, margin: '0 0 22px', textTransform: 'lowercase',
             }}
           >
-            {hasUpcoming ? 'join the club anyway.' : 'join the club.'}
+            tell me about the next hike.
           </h2>
-          <ul style={{ listStyle: 'none', padding: 0, margin: '0 auto clamp(26px, 4vw, 36px)', display: 'flex', flexDirection: 'column', gap: '10px', textAlign: 'left', maxWidth: '520px' }}>
-            {[
-              '10% off your first order, the second you join',
-              'special perks, discounts + early access to new drops',
-              'insider info and behind-the-scenes sneak peeks',
-            ].map((item) => (
-              <li key={item} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', fontFamily: sans, fontSize: 'clamp(14px, 1.6vw, 16px)', fontWeight: 500, color: ink, lineHeight: 1.8 }}>
-                <span style={{ color: sageDeep, flexShrink: 0 }}>✦</span>{item}
-              </li>
-            ))}
-          </ul>
+          <p style={{ fontFamily: sans, fontSize: 'clamp(14px, 1.6vw, 16px)', fontWeight: 500, color: ink, lineHeight: 1.8, margin: '0 auto clamp(22px, 3.4vw, 30px)', maxWidth: '500px' }}>
+            We’ll email you when the next hike or meetup is set. You’ll also get trail mail, our newsletter, with 10% off your first order.
+          </p>
           <JoinForm />
         </section>
   );
@@ -718,7 +712,7 @@ export default function ClubEventsPage() {
       >
         {/* Intro */}
         <header style={{ maxWidth: '720px', margin: '0 auto clamp(32px, 5vw, 56px)', textAlign: 'center' }}>
-          <p style={eyebrow}>the trailblazing club</p>
+          <p style={eyebrow}>the trail club</p>
           <h1
             style={{
               fontFamily: 'var(--font-display), Georgia, serif', fontWeight: 400, fontSize: 'clamp(41px, 6.4vw, 66.6px)',
@@ -745,7 +739,7 @@ export default function ClubEventsPage() {
                 textDecoration: 'none',
               }}
             >
-              ✦ something&apos;s brewing in colorado this december. <span style={{ color: brick, fontWeight: 700, textDecoration: 'underline', textUnderlineOffset: '3px' }}>join to hear first →</span>
+              no hike on the calendar yet. <span style={{ color: brick, fontWeight: 700, textDecoration: 'underline', textUnderlineOffset: '3px' }}>tell me about the next one →</span>
             </a>
           )}
         </header>

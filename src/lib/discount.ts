@@ -71,9 +71,9 @@ export function clearDiscountCode(): void {
 }
 
 /**
- * ── The club welcome offer ────────────────────────────────────────────────
+ * ── The trail mail welcome offer ────────────────────────────────────────────────
  *
- * Handed out for joining the Trailblazing Club (popup, footer, /invite).
+ * Handed out for joining trail mail, the newsletter (popup, footer, /trail-club).
  *
  * This string must match a real, ACTIVE discount code in Shopify
  * (Discounts → Amount off order → 10%). If the Shopify code is renamed or

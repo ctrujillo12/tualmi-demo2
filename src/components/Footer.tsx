@@ -43,8 +43,9 @@ export default function Footer() {
   const [joinedSms, setJoinedSms] = useState(false);
 
   // /next has its own signup with its own promise; a second form offering 10%
-  // right under it would split people between two lists.
-  const showSignup = usePathname() !== '/next';
+  // right under it would bury the waitlist. And nothing competes with checkout.
+  const pathname = usePathname();
+  const showSignup = pathname !== '/next' && pathname !== '/cart';
 
   const validEmail = email.includes('@');
 
@@ -58,7 +59,7 @@ export default function Footer() {
         body: JSON.stringify({ email, source: 'footer', attribution: getAttribution(), ref: getReferralCode() }),
       });
       setStatus(res.ok ? 'success' : 'error');
-      // Same welcome offer as the popup — one club, one code.
+      // Same welcome offer as the popup — one list, one code.
       if (res.ok) saveWelcomeCode();
     } catch {
       setStatus('error');
@@ -106,8 +107,11 @@ export default function Footer() {
             ))}
           </div>
 
-          {/* Join the club */}
+          {/* Trail mail: 10% off plus news. No early access, that's the waitlist's. */}
           {showSignup && <div style={{ maxWidth: '420px', flex: '1 1 320px' }}>
+            <p style={{ fontFamily: sans, fontWeight: 700, fontSize: '12px', letterSpacing: '0.14em', color: 'rgba(255,255,255,0.85)', margin: '0 0 10px' }}>
+              trail mail
+            </p>
             <h3
               style={{
                 fontFamily: 'var(--font-display), Georgia, serif',
@@ -131,8 +135,8 @@ export default function Footer() {
             >
               {[
                 '10% off, the second you join',
-                'special perks, discounts + early access to new drops',
-                'insider info and behind-the-scenes sneak peeks',
+                'news on drops, restocks and hikes',
+                'behind-the-scenes sneak peeks',
               ].map((perk) => (
                 <li
                   key={perk}
@@ -159,7 +163,7 @@ export default function Footer() {
               <p style={{ fontFamily: sans, fontSize: '13px', fontWeight: 600, color: '#fff', margin: 0, textTransform: 'lowercase' }}>
                 you’re in ✦ here’s 10% off your first order:{' '}
                 <span style={{ letterSpacing: '0.1em' }}>{WELCOME_CODE}</span>
-                {joinedSms ? ' — and we’ll text you when the next piece drops.' : ' — it’s in your inbox too.'}
+                {joinedSms ? '. we’ll text you when something new drops.' : '. it’s already applied at checkout.'}
               </p>
             ) : (
               <>

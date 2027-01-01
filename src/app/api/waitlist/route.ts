@@ -9,20 +9,25 @@ import {
 /**
  * Next-drop waitlist signups, from /next.
  *
- * Deliberately NOT /api/subscribe: that one joins the Trailblazing Club, which
- * sends the 10% welcome email. This list is for people waiting on the drop.
+ * Everyone who joins goes on TWO Klaviyo lists: the waitlist, and the newsletter
+ * ("trail mail", KLAVIYO_LIST_ID), because the form says we'll send other Tualmi
+ * news too. Joining the newsletter normally triggers its welcome email, so they
+ * are first tagged joined_via_waitlist, and that email skips anyone with the tag.
+ * Without it they'd get two welcomes. Keep the tag before the list join.
  *
  *   { email, attribution }              join
+ *   { email, onTrailMail: true }        join from the 10% popup. Already on the
+ *                                       newsletter, and owed its welcome email,
+ *                                       so no tag and no second list join.
  *   { email, phone, smsConsent: true }  join with a phone number too
  *   { email, answers }                  save the optional questions
  *
  * KLAVIYO_WAITLIST_LIST_ID (Vercel env var) is the waitlist's own Klaviyo list.
- * Until it is set, joins fall back to KLAVIYO_LIST_ID so nobody is lost, but
- * those people also get the club's welcome email.
+ * Until it is set, joins go to KLAVIYO_LIST_ID only, so nobody is lost.
  *
  * In Klaviyo:
  *   event   "Waitlist Joined"     on the person who joined; trigger the welcome flow
- *   props   waitlist, waitlist_top_size, waitlist_bottom_size, waitlist_gripes
+ *   props   waitlist, joined_via_waitlist, waitlist_top_size, waitlist_bottom_size, waitlist_gripes
  */
 
 const ATTRIBUTION_KEYS = [
@@ -84,7 +89,9 @@ export async function POST(req: NextRequest) {
     attribution: Object.keys(attribution).length ? attribution : null,
   });
 
-  const listId = process.env.KLAVIYO_WAITLIST_LIST_ID || process.env.KLAVIYO_LIST_ID;
+  const newsletterId = process.env.KLAVIYO_LIST_ID;
+  const listId = process.env.KLAVIYO_WAITLIST_LIST_ID || newsletterId;
+  const onTrailMail = body?.onTrailMail === true;
   let joined = false;
   let sms = false;
   if (!apiKey || !listId) {
@@ -95,6 +102,7 @@ export async function POST(req: NextRequest) {
       console.warn('[waitlist] KLAVIYO_WAITLIST_LIST_ID not set; using the main list.');
     }
     try {
+      if (!onTrailMail) await setProperties(apiKey, email, { joined_via_waitlist: 'yes' });
       // Email on its own first: Klaviyo rejects the whole signup over a number it
       // doesn't like, and the phone field is optional.
       const res = await subscribeToList(apiKey, listId, email, null);
@@ -105,8 +113,14 @@ export async function POST(req: NextRequest) {
         sms = text.ok;
         if (!text.ok) detail = `phone ${text.status}: ${(await text.text()).slice(0, 400)}`;
       }
+      let newsletterOk = true;
+      if (res.ok && !onTrailMail && newsletterId && newsletterId !== listId) {
+        const news = await subscribeToList(apiKey, newsletterId, email, null);
+        newsletterOk = news.ok;
+        if (!news.ok) detail = `newsletter list ${news.status}: ${(await news.text()).slice(0, 400)}`;
+      }
       if (detail) console.error('[waitlist] Klaviyo rejected', email, detail);
-      await markSignup(backupId, res.ok && (!phone || sms) ? 'ok' : 'failed', detail);
+      await markSignup(backupId, res.ok && newsletterOk && (!phone || sms) ? 'ok' : 'failed', detail);
     } catch (err) {
       console.error('[waitlist] Klaviyo threw:', err);
       await markSignup(backupId, 'failed', String(err).slice(0, 400));

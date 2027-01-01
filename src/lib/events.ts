@@ -1,5 +1,5 @@
 /**
- * Trailblazing Club events. The ONE file to edit when an event is added,
+ * Trail club events. The ONE file to edit when an event is added,
  * changes, or happens. The /invite page renders straight from this list.
  *
  * Adding photos: put web-sized copies (about 1800px on the long edge, under
@@ -83,13 +83,13 @@ export type ClubEvent = {
 };
 
 // Past events are listed newest first; that is the order the page shows them.
-// With nothing upcoming, the page shows a "next one is coming" card instead
-// (NextEventSoon in components/ClubEventsPage.tsx), so add the next event here
+// With nothing upcoming, the page shows a link down to "tell me about the next
+// hike" instead, so add the next event here
 // with status 'upcoming' as soon as it's announced.
 export const CLUB_EVENTS: ClubEvent[] = [
   {
     id: 'sierra-sips-bad-rabbit-denver',
-    status: 'upcoming',
+    status: 'past',
     title: 'sierra sips: tualmi x bad rabbit coffee',
     dateLabel: 'dec 19 2026',
     location: 'rino, denver',
@@ -101,6 +101,8 @@ export const CLUB_EVENTS: ClubEvent[] = [
       { label: 'drinks', text: 'dec 19 to 23: tualmi exclusive drinks at bad rabbit' },
       { label: 'the menu', text: 'biscoff picnic latte, birthday cake confetti latte, blackberry jam matcha latte' },
     ],
+    recap:
+      'A pop-up with Bad Rabbit Coffee in Denver, with a drink menu inspired by our Sierra Shorts.',
     walkIn: true,
     trail: { label: '@badrabbitcaravan', url: 'https://www.instagram.com/badrabbitcaravan/' },
     photos: ['/images-2/events/web/sierra-sips-bad-rabbit.jpg'],

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import CommunityRow from '@/components/CommunityRow';
 import ShopCard from '@/components/ShopCard';
 import BlackFridayHero from '@/components/BlackFridayHero';
+import HomeWaitlist from '@/components/HomeWaitlist';
 import { HOME_ROW, jh } from '@/lib/community';
 import { getProduct } from '@/lib/products';
 import { DROP_PRODUCTS } from '@/lib/dropProducts';
@@ -102,6 +103,8 @@ export default async function Home() {
           ))}
         </div>
       </section>
+
+      <HomeWaitlist />
 
       <Link href="/jackson-hole" className="tl-bleed" aria-label="See the Jackson Hole lookbook">
         <Image src={jh(189)} alt="Two friends at a ranch fence beside a horse, mountains behind" fill quality={85} sizes="(max-width: 767px) 200vw, 100vw" className="tl-bleed-img" />
